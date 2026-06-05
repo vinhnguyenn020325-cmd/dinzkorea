@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DinZ Korean - Học tiếng Hàn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Thư viện xử lý File & AI Offline -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.5/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+
+    <!-- Nạp Transformers.js như một Module -->
+    <script type="module">
+      import {
+        pipeline,
+        env,
+      } from "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.15.0";
+      window.transformers = { pipeline, env };
+    </script>
+
+
+  </head>
+  <body>
+    <!-- Hiệu ứng nền Animated Blobs -->
+    <div class="vibe-bg">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="logo">
+            <span class="logo-kr">한국어</span>
+            <span class="logo-name">DinZ Korean</span>
+          </div>
+          <button
+            class="sidebar-close"
+            id="sidebarClose"
+            aria-label="Đóng menu"
+          >
+            &#10005;
+          </button>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-section-label">Học tập</div>
+          <button class="nav-btn active" data-tab="conversation">
+            <span class="nav-icon">💬</span>
+            <span>Tìm kiếm</span>
+          </button>
+          <button class="nav-btn" data-tab="vocab">
+            <span class="nav-icon">📖</span>
+            <span>Từ vựng</span>
+          </button>
+          <button class="nav-btn" data-tab="grammar">
+            <span class="nav-icon">📝</span>
+            <span>Ngữ pháp</span>
+          </button>
+          <button class="nav-btn" data-tab="flashcards">
+            <span class="nav-icon">📌</span>
+            <span>Flash Card</span>
+          </button>
+          <div class="nav-divider"></div>
+          <div class="nav-section-label">Luyện thi</div>
+          <button class="nav-btn" data-tab="topik">
+            <span class="nav-icon">🏆</span>
+            <span>Giải đề TOPIK</span>
+          </button>
+          <button class="nav-btn" data-tab="quiz">
+            <span class="nav-icon">🎯</span>
+            <span>Quiz nhanh</span>
+          </button>
+          <div class="nav-divider"></div>
+          <button class="nav-btn" data-tab="books">
+            <span class="nav-icon">📚</span>
+            <span>Thư viện sách</span>
+          </button>
+          <div class="nav-divider"></div>
+          <div class="nav-section-label" id="authNavLabel">Tài khoản</div>
+          <div id="sidebarUserPanel">
+            <!-- Sẽ được fill bằng JS -->
+          </div>
+        </nav>
+
+        <div class="sidebar-stats">
+          <div class="stat-item stat-single">
+            <strong id="statStudied">0</strong>
+            <span>Đã học hôm nay</span>
+          </div>
+        </div>
+      </aside>
+
+      <div class="overlay" id="overlay"></div>
+
+      <div class="content">
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle" aria-label="Mở menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div class="topbar-title">
+            <span class="topbar-kr">DinZ Korean</span>
+            <span class="topbar-sub" id="tabTitle">Trò chuyện cùng AI</span>
+          </div>
+          <div class="topbar-mode" id="topbarMode">
+            <button class="mode-btn active" data-mode="general">
+              Tổng quát
+            </button>
+            <button class="mode-btn" data-mode="conversation">Giao tiếp</button>
+          </div>
+          <button
+            id="darkToggle"
+            title="Chế độ tối/sáng"
+          >
+            🌙
+          </button>
+        </header>
+
+        <main class="main">
+          <section class="tab-pane active" id="tab-conversation">
+            <div class="chat-wrap">
+              <div class="chat-panel-head">
+                <div>
+                  <strong>AI học tiếng Hàn</strong>
+                  <span id="chatSessionMeta">Phiên học sẵn sàng</span>
+                </div>
+                <div class="chat-panel-actions">
+                  <button
+                    type="button"
+                    class="chat-tool-btn"
+                    id="chatExportBtn"
+                    title="Xuất hội thoại"
+                  >
+                    Xuất
+                  </button>
+                  <button
+                    type="button"
+                    class="chat-tool-btn"
+                    id="chatClearBtn"
+                    title="Xóa hội thoại"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+              <div class="chat-quick-row" id="chatQuickRow">
+                <button
+                  type="button"
+                  class="chat-chip"
+                  data-prompt="Giải thích ngữ pháp này thật dễ hiểu: "
+                >
+                  Giải thích ngữ pháp
+                </button>
+                <button
+                  type="button"
+                  class="chat-chip"
+                  data-prompt="Tạo 5 câu luyện TOPIK với đáp án về chủ đề: "
+                >
+                  Luyện TOPIK
+                </button>
+                <button
+                  type="button"
+                  class="chat-chip"
+                  data-prompt="Tóm tắt nội dung sách/tài liệu này và rút từ vựng chính: "
+                >
+                  Hỏi sách
+                </button>
+              </div>
+              <div class="messages" id="messages" aria-live="polite">
+                <div class="message ai">
+                  <div class="msg-avatar">AI</div>
+                  <div class="msg-body">
+                    <p>안녕하세요! Tôi là trợ lý học tiếng Hàn của bạn.</p>
+                    <p>
+                      Bạn có thể luyện hội thoại, hỏi từ vựng, hoặc thực hành
+                      tiếng Hàn ngay tại đây.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <form class="chat-form" id="chatForm">
+                <button
+                  class="btn-icon voice-btn"
+                  type="button"
+                  id="voiceBtn"
+                  title="Nhận dạng giọng nói"
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"
+                    />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                  </svg>
+                </button>
+                <button
+                  class="btn-icon stop-btn"
+                  type="button"
+                  id="chatStopBtn"
+                  title="Dừng trả lời"
+                  style="display: none"
+                >
+                  ■
+                </button>
+                <input
+                  type="text"
+                  id="chatInput"
+                  autocomplete="off"
+                  placeholder="Nhập tiếng Hàn hoặc tiếng Việt..."
+                />
+                <button class="btn-send" type="submit">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section class="tab-pane" id="tab-vocab">
+            <div class="pane-header">
+              <div>
+                <h2>Từ vựng tiếng Hàn</h2>
+                <p>Nhấn nút loa để nghe phát âm chuẩn</p>
+              </div>
+              <div class="pane-tools">
+                <div
+                  style="
+                    position: relative;
+                    display: flex;
+                    gap: 8px;
+                    align-items: center;
+                  "
+                >
+                  <input
+                    type="search"
+                    id="vocabSearch"
+                    placeholder="Tìm từ vựng..."
+                  />
+                  <button
+                    id="vocabVoiceBtn"
+                    style="
+                      background: var(--primary-color);
+                      border: none;
+                      color: white;
+                      border-radius: 12px;
+                      width: 40px;
+                      height: 40px;
+                      cursor: pointer;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                    title="Tìm bằng giọng nói"
+                  >
+                    🎤
+                  </button>
+                </div>
+                <button class="btn-random" id="vocabRandom">Ngẫu nhiên</button>
+              </div>
+            </div>
+            <div class="card-grid" id="vocabGrid"></div>
+          </section>
+
+          <section class="tab-pane" id="tab-grammar">
+            <div class="pane-header">
+              <div>
+                <h2>Ngữ pháp tiếng Hàn</h2>
+                <p>Các mẫu câu và cấu trúc ngữ pháp thường dùng</p>
+              </div>
+              <div class="pane-tools">
+                <div
+                  style="
+                    position: relative;
+                    display: flex;
+                    gap: 8px;
+                    align-items: center;
+                  "
+                >
+                  <input
+                    type="search"
+                    id="grammarSearch"
+                    placeholder="Tìm ngữ pháp..."
+                  />
+                  <button
+                    id="grammarVoiceBtn"
+                    style="
+                      background: var(--secondary-color);
+                      border: none;
+                      color: white;
+                      border-radius: 12px;
+                      width: 40px;
+                      height: 40px;
+                      cursor: pointer;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                    title="Tìm bằng giọng nói"
+                  >
+                    🎤
+                  </button>
+                </div>
+                <button class="btn-random" id="grammarRandom">
+                  Ngẫu nhiên
+                </button>
+              </div>
+            </div>
+            <div class="card-grid" id="grammarGrid"></div>
+          </section>
+
+          <section class="tab-pane" id="tab-topik">
+            <!-- Hidden inputs -->
+            <input
+              type="file"
+              id="topikFileInput"
+              accept=".pdf,.docx,.txt,.json,.hwp,.png,.jpg,.jpeg,.webp,.mp3,.wav,.ogg,.m4a"
+              style="display: none"
+              multiple
+            />
+
+            <div class="upload-panel topik-upload-panel" id="topikUploadPanel">
+              <div class="upload-panel-header" onclick="TopikUploadUI.toggle()">
+                <span>📂 Nạp đề TOPIK thông minh</span>
+                <span class="upload-panel-arrow" id="topikPanelArrow">▼</span>
+              </div>
+              <div class="upload-panel-body" id="topikUploadBody">
+                <div class="upload-options">
+                  <select id="topikUploadLevel" class="topik-select">
+                    <option value="TOPIK I">TOPIK I</option>
+                    <option value="TOPIK II">TOPIK II</option>
+                  </select>
+                  <button
+                    class="btn-topik blue"
+                    onclick="document.getElementById('topikFileInput').click()"
+                  >
+                    Chọn file đề
+                  </button>
+                </div>
+                <div
+                  class="drop-zone topik-drop-zone"
+                  id="topikDropZone"
+                  onclick="document.getElementById('topikFileInput').click()"
+                  ondragover="
+                    event.preventDefault();
+                    this.classList.add('dragging');
+                  "
+                  ondragleave="this.classList.remove('dragging')"
+                  ondrop="TopikUploadUI.onDrop(event)"
+                >
+                  <div class="drop-zone-icon">📝</div>
+                  <div>
+                    <strong>Kéo thả đề, đáp án, ảnh scan hoặc file nghe</strong>
+                    <p>
+                      Hỗ trợ PDF · DOCX · TXT · JSON · HWP · ảnh · MP3/WAV. Có
+                      thể chọn nhiều file cùng lúc.
+                    </p>
+                  </div>
+                </div>
+                <div id="topikUploadProgress" style="display: none">
+                  <div class="progress-bar-wrap">
+                    <div
+                      class="progress-bar-fill"
+                      id="topikProgressFill"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <p
+                    id="topikProgressLabel"
+                    style="
+                      font-size: 13px;
+                      color: var(--text-muted);
+                      margin-top: 6px;
+                    "
+                  >
+                    Đang phân tích đề...
+                  </p>
+                </div>
+                <div id="topikPreviewArea" style="display: none">
+                  <div class="preview-header">
+                    <strong>
+                      Câu hỏi nhận dạng được:
+                      <span id="topikPreviewCount">0</span>
+                    </strong>
+                  </div>
+                  <div
+                    class="preview-question-list"
+                    id="topikPreviewList"
+                  ></div>
+                  <div class="preview-actions">
+                    <button
+                      class="btn-topik secondary"
+                      onclick="TopikUploadUI.clearPreview()"
+                    >
+                      Hủy
+                    </button>
+                    <button
+                      class="btn-topik green"
+                      onclick="TopikUploadUI.saveToServer()"
+                    >
+                      Lưu & làm đề
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Uploaded TOPIK Exams List -->
+            <div
+              class="uploaded-exams-section"
+              id="topikUploadedExamsSection"
+              style="display: none"
+            >
+              <div class="section-title-row">
+                <div>
+                  <h3>Đề thi đã lưu</h3>
+                  <p>Chọn một đề đã nạp để luyện ngay.</p>
+                </div>
+              </div>
+              <div class="card-grid" id="topikUploadedExamsGrid">
+                <!-- Sẽ được fill bằng JS -->
+              </div>
+            </div>
+
+            <!-- Main TOPIK UI -->
+            <div class="topik-body" id="topikBody"></div>
+          </section>
+
+          <section class="tab-pane" id="tab-quiz">
+            <div class="pane-header">
+              <div>
+                <h2>Luyện tập Quiz</h2>
+                <p>Kiểm tra kiến thức từ vựng và ngữ pháp</p>
+              </div>
+              <div class="pane-tools">
+                <select id="quizType">
+                  <option value="vocab">Từ vựng</option>
+                  <option value="grammar">Ngữ pháp</option>
+                  <option value="mixed">Tổng hợp (Pro)</option>
+                </select>
+              </div>
+            </div>
+            <div class="quiz-body" id="quizBody">
+              <div class="quiz-start">
+                <div class="quiz-icon">🎯</div>
+                <h3>Sẵn sàng luyện tập?</h3>
+                <p>
+                  Kiểm tra kiến thức tiếng Hàn của bạn với câu hỏi trắc nghiệm
+                </p>
+                <button class="btn-start-quiz" id="startQuiz">
+                  Bắt đầu Quiz
+                </button>
+              </div>
+            </div>
+            <div class="quiz-score" id="quizScore" style="display: none">
+              <span
+                >Điểm: <strong id="scoreDisplay">0</strong> /
+                <strong id="totalDisplay">0</strong></span
+              >
+              <div class="score-bar">
+                <div class="score-fill" id="scoreFill"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="tab-pane" id="tab-books">
+            <input
+              type="file"
+              id="bookFileInput"
+              accept=".pdf,.docx,.txt,.epub,.hwp,.png,.jpg,.jpeg,.webp"
+              style="display: none"
+            />
+            <input
+              type="file"
+              id="offlineFile"
+              accept=".pdf,.docx,.txt"
+              style="display: none"
+            />
+
+            <div class="books-hero">
+              <div>
+                <span class="eyebrow">Kho học liệu tiếng Hàn</span>
+                <h2>Thư viện sách & giáo trình</h2>
+                <p>
+                  Nạp giáo trình, đề luyện đọc, sách scan hoặc tài liệu riêng để
+                  trích xuất từ vựng, ngữ pháp và đưa vào kho học.
+                </p>
+              </div>
+              <div class="books-hero-actions">
+                <button
+                  class="btn-topik blue"
+                  onclick="document.getElementById('bookFileInput').click()"
+                >
+                  Nạp sách
+                </button>
+                <button
+                  class="btn-topik secondary"
+                  onclick="BooksUI.renderLibrary()"
+                >
+                  Làm mới
+                </button>
+                <button
+                  class="btn-topik green"
+                  onclick="BooksUI.reingestBooks()"
+                >
+                  Đồng bộ AI
+                </button>
+              </div>
+            </div>
+
+            <div class="books-toolbar">
+              <input
+                type="search"
+                id="bookSearchInput"
+                placeholder="Tìm sách, giáo trình, TOPIK..."
+              />
+              <select id="bookSortSelect" class="topik-select">
+                <option value="newest">Mới nạp trước</option>
+                <option value="name">Tên A-Z</option>
+                <option value="vocab">Nhiều từ vựng</option>
+                <option value="grammar">Nhiều ngữ pháp</option>
+              </select>
+            </div>
+
+            <div class="books-insight-grid">
+              <div class="books-insight">
+                <strong>1</strong>
+                <span>Nạp sách</span>
+              </div>
+              <div class="books-insight">
+                <strong>2</strong>
+                <span>Trích xuất tri thức</span>
+              </div>
+              <div class="books-insight">
+                <strong>3</strong>
+                <span>Học cùng AI</span>
+              </div>
+            </div>
+
+            <!-- Upload Panel -->
+            <div class="upload-panel" id="booksUploadPanel">
+              <div class="upload-panel-header" onclick="BooksUI.togglePanel()">
+                <span>📖 Nạp sách mới &amp; Trích xuất kiến thức</span>
+                <span class="upload-panel-arrow" id="booksPanelArrow">▼</span>
+              </div>
+              <div class="upload-panel-body" id="booksUploadBody">
+                <!-- Drop Zone -->
+                <div
+                  class="drop-zone"
+                  id="booksDropZone"
+                  onclick="document.getElementById('bookFileInput').click()"
+                  ondragover="
+                    event.preventDefault();
+                    this.classList.add('dragging');
+                  "
+                  ondragleave="this.classList.remove('dragging')"
+                  ondrop="BooksUI.onDrop(event)"
+                >
+                  <div class="drop-zone-icon">📚</div>
+                  <div>
+                    <strong>Kéo thả giáo trình / sách tiếng Hàn</strong>
+                    <p>
+                      Hỗ trợ: PDF · DOCX · TXT · EPUB · HWP · Ảnh (PNG, JPG) ·
+                      File scan
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Progress -->
+                <div id="booksUploadProgress" style="display: none">
+                  <div class="progress-bar-wrap">
+                    <div
+                      class="progress-bar-fill"
+                      id="booksProgressFill"
+                      style="width: 0%"
+                    ></div>
+                  </div>
+                  <p
+                    id="booksProgressLabel"
+                    style="
+                      font-size: 13px;
+                      color: var(--text-muted);
+                      margin-top: 6px;
+                    "
+                  >
+                    Đang trích xuất...
+                  </p>
+                </div>
+
+                <!-- Preview Results -->
+                <div id="booksPreviewArea" style="display: none">
+                  <div class="extract-preview-tabs">
+                    <button
+                      class="extract-tab active"
+                      onclick="BooksUI.showTab('vocab')"
+                    >
+                      📖 Từ vựng (<span id="previewVocabCount">0</span>)
+                    </button>
+                    <button
+                      class="extract-tab"
+                      onclick="BooksUI.showTab('grammar')"
+                    >
+                      📝 Ngữ pháp (<span id="previewGrammarCount">0</span>)
+                    </button>
+                  </div>
+                  <div id="previewVocabList" class="extract-preview-list"></div>
+                  <div
+                    id="previewGrammarList"
+                    class="extract-preview-list"
+                    style="display: none"
+                  ></div>
+                  <div style="display: flex; gap: 8px; margin-top: 16px">
+                    <button
+                      class="btn-topik secondary"
+                      onclick="BooksUI.clearPreview()"
+                    >
+                      ✕ Hủy
+                    </button>
+                    <button
+                      class="btn-topik green"
+                      style="flex: 1"
+                      onclick="BooksUI.saveToServer()"
+                    >
+                      💾 Lưu vào kho kiến thức
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="books-stats-grid">
+              <div class="stat-item">
+                <strong id="countBooks">0</strong><span>Sách đã nạp</span>
+              </div>
+              <div class="stat-item">
+                <strong id="countExtractedVocab">0</strong><span>Từ vựng</span>
+              </div>
+              <div class="stat-item">
+                <strong id="countExtractedGrammar">0</strong
+                ><span>Ngữ pháp</span>
+              </div>
+            </div>
+
+            <div
+              id="bookStatusMessage"
+              style="
+                display: none;
+                padding: 12px;
+                margin-top: 12px;
+                color: var(--accent2);
+                background: rgba(79, 142, 247, 0.08);
+                border: 1px solid rgba(79, 142, 247, 0.2);
+                border-radius: var(--radius-sm);
+                font-size: 0.9rem;
+              "
+            ></div>
+
+            <div class="card-grid" id="bookGrid"></div>
+          </section>
+
+          <section class="tab-pane" id="tab-flashcards">
+            <!-- Nội dung Fah card sẽ được hiển thị tại đây -->
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="data/library.js"></script>
+    <script src="data/vocab.js"></script>
+    <script src="data/grammar.js"></script>
+    <script src="data/topik.js"></script>
+    <script src="data/topik_reading.js"></script>
+    <script src="data/topik_listening.js"></script>
+    <script src="data/topik_60_reading.js"></script>
+    <script src="data/topik_i_exam.js"></script>
+    <script src="data/topik_ii_exam.js"></script>
+    <script src="data/user_added.js"></script>
+    <script src="utils.js"></script>
+    <script src="checker.js"></script>
+    <script src="pronunciation.js"></script>
+    <script src="conversation.js"></script>
+    <script src="vector_store.js"></script>
+    <script src="offline_processor.js"></script>
+    <script type="module" src="scripts/text-parser.js"></script>
+    <script type="module" src="scripts/vocabulary-extractor.js"></script>
+    <script type="module" src="scripts/grammar-extractor.js"></script>
+    <script type="module" src="scripts/learning-generator.js"></script>
+    <script type="module" src="scripts/rag-engine.js"></script>
+    <script type="module" src="scripts/book-loader.js"></script>
+    <script src="library.js"></script>
+    <script src="flashcards.js"></script>
+    <script src="chat.js"></script>
+    <script src="smart-topik-parser.js"></script>
+    <script src="smart-book-parser.js"></script>
+    <script src="topik-ui.js"></script>
+    <script src="topik-upload-ui.js"></script>
+    <script src="books-ui.js"></script>
+    <script src="auth-ui.js"></script>
+
+    <script src="exams.js"></script>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DinZ Korean - Login</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="auth-ui.js"></script>
+  </head>
+  <body>
+    <div
+      class="login-shell"
+      style="
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      "
+    >
+      <!-- auth-ui.js sẽ inject #authPanel vào body -->
+      <noscript>
+        Trình duyệt của bạn cần bật JavaScript để đăng nhập.
+      </noscript>
+    </div>
+
+    <script>
+      // Chỉ route login: đảm bảo không chạy phần app chính
+      // Auth gate front-end sẽ render login UI.
+    </script>
+  </body>
+</html>

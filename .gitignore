@@ -1,0 +1,32 @@
+# Dependency
+node_modules/
+
+# Security (API Keys)
+.env
+.env.*
+
+# Documents
+*.pdf
+
+# Local Data & Cache
+private-knowledge/
+private-knowledge-user/
+knowledge-db/
+knowledge-db/*.json
+knowledge-db/ocr-cache/
+backups/
+temp_zip/
+data/uploads/
+data/ext_*.js
+
+# AI Logic & Clients
+groq-client.js
+xai-client.js
+offline-ai-core.js
+offline-rag-engine.js
+intent-detector.js
+offline-example-generator.js
+
+# System files
+*.log
+.DS_Store

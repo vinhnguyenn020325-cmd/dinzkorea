@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DinZ Korean - Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="appRoot"></div>
+
+    <script>
+      // Dashboard chỉ là một bản sao của index.html (render client-side từ file index).
+      // Trong phiên bản này, ta chuyển hướng sang index.html sau khi auth ok.
+      (function () {
+        const token = localStorage.getItem("dinz_user_token");
+        if (!token) {
+          alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+          window.location.href = "/login";
+          return;
+        }
+        // Bảo toàn logic hiện tại: dùng index.html làm dashboard UI
+        window.location.href = "/index.html";
+      })();
+    </script>
+  </body>
+</html>

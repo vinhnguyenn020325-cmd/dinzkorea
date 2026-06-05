@@ -1,0 +1,14 @@
+{
+  "cSpell.words": [
+    "efghijkl",
+    "efghijklmnop",
+    "Gdyb",
+    "GROQ",
+    "Homestay",
+    "Rlurr"
+  ],
+  "python2.testing.unittestArgs": ["-v", "-s", ".", "-p", "*test.py"],
+  "python2.testing.pytestEnabled": true,
+  "python2.testing.unittestEnabled": false,
+  "python2.testing.pytestArgs": ["api"]
+}

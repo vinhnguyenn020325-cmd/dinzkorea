@@ -1,0 +1,237 @@
+[
+  {
+    "id": "t1_q1",
+    "number": 1,
+    "questionText": "다음 중 '학교'의 반대 의미를 가진 단어는?",
+    "passage_text": "",
+    "choices": { "A": "집", "B": "회사", "C": "도서관", "D": "병원" },
+    "correct_answer": "A",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 1",
+    "explanation": "학교(trường học) ↔ 집(nhà) là cặp không gian đối lập phổ biến trong câu hỏi TOPIK I.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q2",
+    "number": 2,
+    "questionText": "빈칸에 알맞은 것을 고르십시오. 저는 매일 아침 ( ) 을/를 먹습니다.",
+    "passage_text": "",
+    "choices": { "A": "밥", "B": "물", "C": "우유", "D": "주스" },
+    "correct_answer": "A",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 2",
+    "explanation": "밥(cơm) là từ phổ biến để chỉ bữa sáng. '아침 밥을 먹다' = ăn cơm sáng.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q3",
+    "number": 3,
+    "questionText": "다음 밑줄 친 부분과 의미가 비슷한 것을 고르십시오. 저는 오늘 매우 피곤합니다.",
+    "passage_text": "",
+    "choices": { "A": "행복합니다", "B": "힘듭니다", "C": "기쁩니다", "D": "바쁩니다" },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 3",
+    "explanation": "피곤하다(mệt mỏi) ≈ 힘들다(khó khăn, vất vả). Đây là cặp từ đồng nghĩa thường gặp.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q4",
+    "number": 4,
+    "questionText": "다음을 읽고 내용과 같은 것을 고르십시오.",
+    "passage_text": "저는 한국어를 공부합니다. 한국어는 어렵지만 재미있습니다. 저는 매일 한 시간씩 공부합니다.",
+    "choices": {
+      "A": "저는 한국어가 쉽다고 생각합니다.",
+      "B": "저는 한국어 공부가 재미없습니다.",
+      "C": "저는 하루에 한 시간 한국어를 공부합니다.",
+      "D": "저는 가끔 한국어를 공부합니다."
+    },
+    "correct_answer": "C",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 4 (Đọc hiểu)",
+    "explanation": "매일 한 시간씩 = mỗi ngày một tiếng = hàng ngày một giờ → 하루에 한 시간.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q5",
+    "number": 5,
+    "questionText": "다음 ( )에 알맞은 것을 고르십시오. 가: 어디에 가요? 나: 도서관( ) 가요.",
+    "passage_text": "",
+    "choices": { "A": "을", "B": "에", "C": "이", "D": "은" },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 5 (Ngữ pháp)",
+    "explanation": "에 là trợ từ chỉ nơi chốn/hướng đến. 도서관에 가다 = đi đến thư viện.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q6",
+    "number": 6,
+    "questionText": "다음 문장에서 틀린 것을 고르십시오.",
+    "passage_text": "",
+    "choices": {
+      "A": "저는 학생입니다.",
+      "B": "오늘은 날씨가 좋아요.",
+      "C": "저는 어제 영화를 봤습니다.",
+      "D": "그는 내일 한국을 갑니다."
+    },
+    "correct_answer": "D",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 6",
+    "explanation": "Câu D sai: phải là '한국에 갑니다' (cần trợ từ 에 chỉ địa điểm đến).",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q7",
+    "number": 7,
+    "questionText": "다음 그림을 보고 맞는 것을 고르십시오. (사람이 커피를 마시고 있는 그림)",
+    "passage_text": "☕ [Hình ảnh: một người đang uống cà phê tại quán]",
+    "choices": {
+      "A": "사람이 밥을 먹고 있습니다.",
+      "B": "사람이 커피를 마시고 있습니다.",
+      "C": "사람이 물을 마시고 있습니다.",
+      "D": "사람이 책을 읽고 있습니다."
+    },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 7 (Hình ảnh)",
+    "explanation": "커피를 마시다 = uống cà phê. Động từ tiến hành: -고 있습니다.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q8",
+    "number": 8,
+    "questionText": "빈칸에 공통으로 들어갈 수 있는 것을 고르십시오. • 음악을 ( ) • 영화를 ( )",
+    "passage_text": "",
+    "choices": { "A": "읽다", "B": "먹다", "C": "듣다/보다", "D": "만들다" },
+    "correct_answer": "C",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 8",
+    "explanation": "음악을 듣다(nghe nhạc) và 영화를 보다(xem phim).",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q9",
+    "number": 9,
+    "questionText": "다음을 읽고 중심 내용을 고르십시오.",
+    "passage_text": "한국에서는 설날에 가족들이 모여서 떡국을 먹습니다. 아이들은 어른들에게 세배를 하고 세뱃돈을 받습니다. 설날은 한국에서 가장 중요한 명절 중 하나입니다.",
+    "choices": {
+      "A": "한국 설날의 풍습을 설명하고 있습니다.",
+      "B": "떡국 만드는 방법을 소개합니다.",
+      "C": "세뱃돈의 의미를 설명합니다.",
+      "D": "한국 명절의 종류를 소개합니다."
+    },
+    "correct_answer": "A",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 9 (Đọc hiểu tổng hợp)",
+    "explanation": "Đoạn văn mô tả các phong tục Tết (설날) của Hàn Quốc: ăn떡국, cúi chào và nhận tiền lì xì.",
+    "needs_review": false
+  },
+  {
+    "id": "t1_q10",
+    "number": 10,
+    "questionText": "다음 대화를 읽고 여자가 한 일을 고르십시오. 남자: 오늘 뭐 했어요? 여자: 오전에 친구를 만났어요. 그리고 오후에 도서관에서 공부했어요.",
+    "passage_text": "",
+    "choices": {
+      "A": "영화를 봤습니다.",
+      "B": "쇼핑을 했습니다.",
+      "C": "친구를 만나고 공부했습니다.",
+      "D": "집에서 쉬었습니다."
+    },
+    "correct_answer": "C",
+    "section": "reading",
+    "topik_level": "TOPIK I",
+    "source_label": "📘 TOPIK I - Câu 10 (Hội thoại)",
+    "explanation": "여자 nói: gặp bạn buổi sáng (오전에 친구를 만났어요) rồi học ở thư viện (도서관에서 공부했어요).",
+    "needs_review": false
+  },
+  {
+    "id": "t2_q1",
+    "number": 11,
+    "questionText": "다음 중 ( )에 알맞은 것을 고르십시오. 그는 회의에 참석하지 못했는데, 이유는 갑자기 몸이 ( ) 때문이다.",
+    "passage_text": "",
+    "choices": { "A": "좋아졌기", "B": "나빠졌기", "C": "아팠기", "D": "건강해졌기" },
+    "correct_answer": "C",
+    "section": "reading",
+    "topik_level": "TOPIK II",
+    "source_label": "📗 TOPIK II - Câu 11",
+    "explanation": "갑자기 몸이 아팠기 때문에 = vì đột nhiên bị ốm. Đây là lý do không tham gia cuộc họp.",
+    "needs_review": false
+  },
+  {
+    "id": "t2_q2",
+    "number": 12,
+    "questionText": "다음을 읽고 ( )에 알맞은 것을 고르십시오.",
+    "passage_text": "현대 사회에서 스마트폰은 없어서는 안 될 필수품이 되었다. 사람들은 스마트폰을 통해 정보를 검색하고, 친구들과 소통하며, 업무를 처리한다. 그러나 스마트폰의 ( ) 사용은 시력 저하, 수면 장애, 인간관계 단절 등의 부작용을 가져올 수 있다.",
+    "choices": { "A": "적절한", "B": "과도한", "C": "창의적인", "D": "효율적인" },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK II",
+    "source_label": "📗 TOPIK II - Câu 12 (Đọc hiểu)",
+    "explanation": "부작용(tác dụng phụ) xảy ra do 과도한 사용(sử dụng quá mức) điện thoại thông minh.",
+    "needs_review": false
+  },
+  {
+    "id": "t2_q3",
+    "number": 13,
+    "questionText": "다음 글의 주제로 알맞은 것을 고르십시오.",
+    "passage_text": "독서는 단순히 정보를 얻는 것 이상의 가치를 가진다. 책을 읽으면 어휘력이 향상되고 사고력이 깊어진다. 또한 다양한 관점을 이해하는 능력이 생기며 공감 능력도 향상된다. 현대인들이 독서를 소홀히 하는 경향이 있지만, 독서의 습관화는 개인의 성장에 매우 중요하다.",
+    "choices": {
+      "A": "독서의 방법과 종류",
+      "B": "독서가 개인 발전에 미치는 긍정적 영향",
+      "C": "현대인의 독서 부족 문제",
+      "D": "어휘력 향상을 위한 방법"
+    },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK II",
+    "source_label": "📗 TOPIK II - Câu 13 (Chủ đề văn bản)",
+    "explanation": "Văn bản nói về lợi ích của việc đọc sách: tăng vốn từ, tư duy, cảm thông → 독서의 긍정적 영향.",
+    "needs_review": false
+  },
+  {
+    "id": "t2_q4",
+    "number": 14,
+    "questionText": "다음 빈칸에 들어갈 말로 가장 알맞은 것을 고르십시오. 아무리 뛰어난 재능을 가지고 태어났다 해도 노력하지 않으면 ( ).",
+    "passage_text": "",
+    "choices": {
+      "A": "성공할 수 있다",
+      "B": "실력을 발휘하기 어렵다",
+      "C": "더욱 성장할 것이다",
+      "D": "인정받을 것이다"
+    },
+    "correct_answer": "B",
+    "section": "reading",
+    "topik_level": "TOPIK II",
+    "source_label": "📗 TOPIK II - Câu 14",
+    "explanation": "Câu có cấu trúc 아무리~해도 + phủ định/nghi ngờ: dù tài năng đến đâu mà không cố gắng thì khó phát huy được thực lực.",
+    "needs_review": false
+  },
+  {
+    "id": "t2_q5",
+    "number": 15,
+    "questionText": "다음을 읽고 글의 내용과 같은 것을 고르십시오.",
+    "passage_text": "최근 한국에서는 1인 가구가 빠르게 증가하고 있다. 통계청에 따르면 2023년 기준 1인 가구 비율이 전체의 34%를 넘어섰다. 이러한 변화는 혼밥, 혼술 문화를 낳았으며 소형 가전제품과 소포장 식품의 수요 증가로 이어지고 있다.",
+    "choices": {
+      "A": "한국의 1인 가구 비율은 감소하고 있다.",
+      "B": "1인 가구 증가로 대형 가전제품 수요가 늘었다.",
+      "C": "2023년 1인 가구 비율은 34%를 초과했다.",
+      "D": "혼밥 문화는 오래전부터 있었다."
+    },
+    "correct_answer": "C",
+    "section": "reading",
+    "topik_level": "TOPIK II",
+    "source_label": "📗 TOPIK II - Câu 15 (Xã hội)",
+    "explanation": "34%를 넘어섰다 = vượt quá 34% → 34%를 초과했다. Đây là nội dung trực tiếp từ văn bản.",
+    "needs_review": false
+  }
+]
