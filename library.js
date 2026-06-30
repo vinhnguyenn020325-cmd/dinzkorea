@@ -106,22 +106,18 @@ function loadMoreVocab() {
 function createVocabCard(item) {
   const card = document.createElement("div");
   card.className = "vocab-card animate-slide-up";
-  card.style.cssText =
-    "will-change: transform; background:var(--card-bg); border: 1px solid var(--border); color:var(--text); box-shadow:var(--shadow); transition: all 0.3s ease; border-radius: 28px;";
-  card.onmouseenter = () => (card.style.transform = "translateY(-8px)");
-  card.onmouseleave = () => (card.style.transform = "translateY(0)");
   card.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
           <span style="font-size: 0.65rem; font-weight: 900; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase;">Từ vựng</span>
           <div style="background: var(--bg-alt); width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; border:1px solid var(--border);" title="Thử giọng" onclick="event.stopPropagation(); window.startPronunciationCheck?.('${item.korean}')">🎤</div>
         </div>
         <div style="font-size: 1.6rem; font-weight: 900; margin-bottom: 5px; color: var(--text);">${item.korean}</div>
-        <div style="font-size: 0.95rem; font-weight: 700; color: var(--accent); margin-bottom: 15px;">${item.vietnamese}</div>
+        <div style="font-size: 0.95rem; font-weight: 700; color: var(--vocab-color); margin-bottom: 15px;">${item.vietnamese}</div>
         
         ${
           item.example
             ? `
-          <div style="margin-top: auto; background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 15px; border-left: 3px solid var(--accent);">
+          <div style="margin-top: auto; background: var(--bg); padding: 12px; border-radius: 15px; border-left: 4px solid var(--gold);">
             <div style="font-size: 0.85rem; font-weight: 700; color: var(--text); line-height: 1.3;">${item.example}</div>
             ${item.exampleMeaning ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">${item.exampleMeaning}</div>` : ""}
           </div>
@@ -130,7 +126,7 @@ function createVocabCard(item) {
         }
 
         <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button class="card-speak" style="flex:1; padding: 10px; font-size: 0.75rem; border-radius: 12px; background: var(--accent); color: white; font-weight: 800; border: none; cursor: pointer; opacity: 0.9;" onclick="event.stopPropagation(); window.speak?.('${item.korean}')">🔊 Nghe phát âm</button>
+          <button class="card-speak" style="flex:1; padding: 10px; font-size: 0.75rem; border-radius: 12px; background: var(--btn-speak-bg); color: var(--btn-speak-text); font-weight: 800; border: none; cursor: pointer;" onclick="event.stopPropagation(); window.speak?.('${item.korean}')">🔊 Nghe phát âm</button>
         </div>
     `;
   return card;
@@ -244,31 +240,27 @@ function loadMoreGrammar() {
 function createGrammarCard(item) {
   const card = document.createElement("div");
   card.className = "grammar-card animate-slide-up";
-  card.style.cssText =
-    "will-change: transform; background: var(--card-bg); border-radius: 24px; padding: 25px; min-height: 280px; display: flex; flex-direction: column; color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--border); transition: transform 0.3s ease, border-color 0.3s ease;";
-  card.onmouseenter = () => (card.style.transform = "translateY(-8px)");
-  card.onmouseleave = () => (card.style.transform = "translateY(0)");
   card.innerHTML = `
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
           <span style="font-size: 0.65rem; font-weight: 900; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase;">Ngữ pháp</span>
           <div style="background: var(--bg-alt); width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; border:1px solid var(--border);" title="Nói thử" onclick="event.stopPropagation(); window.startPronunciationCheck?.('${item.example || item.form}')">🎤</div>
         </div>
         <div style="font-size: 1.5rem; font-weight: 900; margin-bottom: 5px; color: var(--text);">${item.form}</div>
-        <div style="font-size: 0.9rem; font-weight: 700; color: var(--accent-secondary); margin-bottom: 15px;">${item.meaning}</div>
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--grammar-color); margin-bottom: 15px; opacity: 0.9;">${item.meaning}</div>
         
         ${
           item.example
             ? `
-          <div style="margin-top: auto; background: rgba(139, 92, 246, 0.12); padding: 12px; border-radius: 15px; border-left: 3px solid var(--accent-secondary);">
+          <div style="margin-top: auto; background: rgba(var(--accent-rgb), 0.05); padding: 12px; border-radius: 15px; border-left: 4px solid var(--grammar-color);">
             <div style="font-size: 0.85rem; font-weight: 700; color: var(--text); line-height: 1.3;">${item.example}</div>
-            ${item.vietnamese ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">${item.vietnamese}</div>` : ""}
+            ${item.vietnamese ? `<div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px; opacity: 0.8;">${item.vietnamese}</div>` : ""}
           </div>
         `
             : ""
         }
 
         <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button class="card-speak" style="flex:1; padding: 10px; font-size: 0.75rem; border-radius: 12px; background: var(--accent-secondary); color: white; font-weight: 800; border: none; cursor: pointer; opacity: 0.9;" onclick="event.stopPropagation(); window.speak?.('${item.example || item.form}')">🔊 Nghe mẫu</button>
+          <button class="card-speak" style="flex:1; padding: 10px; font-size: 0.75rem; border-radius: 12px; background: var(--btn-speak-bg); color: var(--btn-speak-text); font-weight: 800; border: none; cursor: pointer; transition: 0.3s;" onclick="event.stopPropagation(); window.speak?.('${item.example || item.form}')">🔊 Nghe mẫu</button>
         </div>
     `;
   return card;

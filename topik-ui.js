@@ -31,8 +31,7 @@ const TopikUI = {
     this.initialized = true;
     this.loadSessionStats();
     this.loadSampleTopik(true); // Tự động tải đề mẫu không hiện toast ngay khi khởi động
-    // Tạm ẩn phần danh sách đề đã nạp để giao diện gọn hơn.
-    // Muốn bật lại, có thể gọi this.loadUploadedExams(); và render thêm UI.
+    this.loadUploadedExams(); // Tự động tải và hiển thị danh sách đề đã lưu
   },
 
   renderShell(container) {
@@ -1089,15 +1088,30 @@ const TopikUI = {
         const card = document.createElement("div");
         card.className = "saved-exam-card animate-slide-up";
 
+        const audioBadge = exam.hasAudio 
+          ? `<span class="badge-status success">🎧 Audio: Sẵn sàng</span>` 
+          : `<span class="badge-status warning">🎧 Audio: Chưa có</span>`;
+
+        const answersBadge = exam.hasAnswers 
+          ? `<span class="badge-status success">🔑 Đáp án: Sẵn sàng</span>` 
+          : `<span class="badge-status warning">🔑 Đáp án: Chưa có</span>`;
+
         card.innerHTML = `
           <div>
             <div class="saved-exam-level">🏷️ ${exam.level}</div>
             <div class="saved-exam-title">📝 ${exam.title}</div>
-            <div class="saved-exam-meta">Số câu hỏi: <strong>${exam.questionCount}</strong> câu</div>
+            <div class="saved-exam-meta">
+              Số câu hỏi: <strong>${exam.questionCount}</strong> câu
+              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                ${audioBadge}
+                ${answersBadge}
+              </div>
+            </div>
           </div>
           <div class="saved-exam-actions">
             <button class="btn-topik danger" data-key="${exam.exam_key}" data-title="${exam.title}" onclick="TopikUI.deleteUploadedExam(this)">Xóa</button>
             <button class="btn-topik blue" data-key="${exam.exam_key}" data-title="${exam.title}" onclick="TopikUI.startUploadedExam(this)">Làm đề</button>
+            <button class="btn-topik purple btn-add-resources" data-key="${exam.exam_key}" data-title="${exam.title}" data-level="${exam.level}" onclick="TopikUI.triggerAddExamResources(this)" style="grid-column: 1 / span 2; margin-top: 4px;">➕ Nạp nghe/đáp án</button>
           </div>
         `;
         grid.appendChild(card);
@@ -1181,6 +1195,28 @@ const TopikUI = {
       }
     } catch (err) {
       this.showToast("❌ Lỗi kết nối máy chủ.", "error");
+    }
+  },
+
+  triggerAddExamResources(btn) {
+    const examKey = btn.getAttribute("data-key");
+    const examTitle = btn.getAttribute("data-title");
+    const level = btn.getAttribute("data-level");
+    
+    if (window.TopikUploadUI) {
+      window.TopikUploadUI._targetExamKey = examKey;
+      window.TopikUploadUI._targetLevel = level;
+      window.TopikUploadUI._targetTitle = examTitle;
+      window.TopikUploadUI._autoSave = true;
+      
+      const fileInput = document.getElementById("topikFileInput");
+      if (fileInput) {
+        fileInput.click();
+      } else {
+        this.showToast("⚠️ Không tìm thấy nút chọn file đề thi.", "warning");
+      }
+    } else {
+      this.showToast("⚠️ Bộ nạp đề thi thông minh chưa sẵn sàng.", "warning");
     }
   },
 };

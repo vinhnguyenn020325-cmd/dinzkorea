@@ -72,14 +72,15 @@ window.renderFlashcards = function () {
           box-shadow: 0 20px 40px rgba(0,0,0,0.1);
         }
         .flashcard-front {
-          background: linear-gradient(135deg, #252932, #27222f);
+          background: var(--topik-gradient-i);
           color: white;
+          border: 1px solid var(--gold);
         }
         .flashcard-back {
-          background: linear-gradient(135deg, #020617, #000000);
-          color: white;
+          background: var(--card-bg);
+          color: var(--text);
           transform: rotateY(180deg);
-          border: 1px solid rgba(255,255,255,0.1);
+          border: 1px solid var(--border);
         }
         .flashcard-btn-nav {
           background: rgba(255,255,255,0.05);
@@ -102,21 +103,21 @@ window.renderFlashcards = function () {
 
       <div style="padding: 20px; max-width: 700px; margin: 0 auto; font-family: 'Inter', sans-serif;">
         <!-- Header Ultra Pro -->
-        <div style="background: linear-gradient(135deg, #0f172a, #020617); border-radius: 32px; padding: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); margin-bottom: 35px; border: 1px solid rgba(255,255,255,0.1);">
+        <div style="background: var(--bg-alt); border-radius: 40px; padding: 40px; box-shadow: var(--shadow); margin-bottom: 40px; border: 1px solid var(--border);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
             <div>
-              <h2 style="font-weight: 900; color: #ffffff; margin: 0; font-size: 1.8rem; letter-spacing: -1px;">Thẻ ghi nhớ <span style="background: linear-gradient(135deg, #2563eb, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Ultra Pro</span></h2>
+              <h2 style="font-weight: 900; color: var(--text); margin: 0; font-size: 2rem; letter-spacing: -1px;">Thẻ ghi nhớ <span style="color: var(--gold);">Elite</span></h2>
               <p style="font-size: 0.95rem; color: #94a3b8; margin: 5px 0 0 0; font-weight: 500;">Luyện tập ghi nhớ từ vựng & ngữ pháp</p>
             </div>
             <button id="shuffleFlashcards" style="background: rgba(38, 48, 90, 0.1); border: none; width: 54px; height: 54px; border-radius: 20px; cursor: pointer; color: #ffffff; display: flex; align-items: center; justify-content: center; transition: 0.3s;" title="Xáo trộn">🔀</button>
           </div>
           
           <div style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-bottom: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
-            <div style="height: 100%; width: ${((state.flashcardIndex + 1) / state.flashcardPool.length) * 100}%; background: linear-gradient(90deg, #2563eb, #7c3aed); transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);"></div>
+            <div style="height: 100%; width: ${((state.flashcardIndex + 1) / state.flashcardPool.length) * 100}%; background: linear-gradient(90deg, var(--topik-i), var(--gold)); transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);"></div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px;">
+          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
              <span>Tiến độ</span>
-             <span style="color: #60a5fa; background: rgba(96, 165, 250, 0.1); padding: 2px 10px; border-radius: 8px;">${state.flashcardIndex + 1} / ${state.flashcardPool.length}</span>
+             <span style="color: var(--accent); background: var(--bg); padding: 2px 10px; border-radius: 8px;">${state.flashcardIndex + 1} / ${state.flashcardPool.length}</span>
           </div>
         </div>
 
@@ -144,7 +145,7 @@ window.renderFlashcards = function () {
                   </div>`
                     : ""
                 }
-                <button id="speakFlashcard" style="width: 100%; justify-content: center; background: #ffffff; color: #0f172a; border: none; padding: 16px; border-radius: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; font-size: 1rem;">
+                <button id="speakFlashcard" style="width: 100%; justify-content: center; background: var(--btn-speak-bg); color: var(--btn-speak-text); border: none; padding: 16px; border-radius: 18px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; font-size: 1rem;">
                   <span style="font-size: 1.3rem;">🔊</span> NGHE PHÁT ÂM
                 </button>
               </div>
@@ -184,7 +185,8 @@ window.renderFlashcards = function () {
 
   const cardMain = $("#flashcardMain");
   cardMain?.addEventListener("click", (e) => {
-    if (e.target.id === "speakFlashcard") {
+    // Sử dụng closest để đảm bảo nhấn vào icon hay text bên trong button vẫn kích hoạt được
+    if (e.target.closest("#speakFlashcard")) {
       window.speak?.(item.front);
       return;
     }
@@ -206,18 +208,19 @@ window.renderFlashcards = function () {
   });
 
   // Hỗ trợ phím tắt bàn phím
-  const handleKeyDown = (e) => {
-    if (state.currentTab !== "flashcards") return;
-    if (e.key === "ArrowRight") $("#nextFlash")?.click();
-    if (e.key === "ArrowLeft") $("#prevFlash")?.click();
-    if (e.key === " ") {
-      e.preventDefault();
-      $("#cardInner")?.classList.toggle("is-flipped");
-      sounds?.click?.play().catch(() => {});
-    }
-  };
-  document.removeEventListener("keydown", handleKeyDown);
-  document.addEventListener("keydown", handleKeyDown);
+  if (!window._flashcardKeysBound) {
+    window._flashcardKeysBound = true;
+    document.addEventListener("keydown", (e) => {
+      if (state.currentTab !== "flashcards") return;
+      if (e.key === "ArrowRight") document.getElementById("nextFlash")?.click();
+      if (e.key === "ArrowLeft") document.getElementById("prevFlash")?.click();
+      if (e.key === " ") {
+        e.preventDefault();
+        document.getElementById("cardInner")?.classList.toggle("is-flipped");
+        window.DinZ.sounds?.click?.play().catch(() => {});
+      }
+    });
+  }
 
   // Xử lý nạp từ mới
   $("#btnAddFlash")?.addEventListener("click", async () => {

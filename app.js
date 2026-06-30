@@ -13,42 +13,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Tối ưu hóa CSS cho thiết bị cũ bằng cách Inject CSS một lần duy nhất
   const style = document.createElement("style");
   style.textContent = `
-    :root {
-      --bg: #05070a;
-      --bg-alt: #0d1117;
-      --text: #f8fafc;
-      --text-muted: #8b949e;
-      --border: rgba(255, 255, 255, 0.06);
-      --accent: #059669;
-      --accent-rgb: 16, 185, 129;
-      --accent-secondary: #8b5cf6;
-      --topik-i: #059669;
-      --topik-ii: #f43f5e;
-      --card-bg: #0d1117;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-    }
-
-    body.light-mode {
-      --bg: #fdfdfd;
-      --bg-alt: #f1f5f9;
-      --text: #1e293b;
-      --text-muted: #94a3b8;
-      --border: rgba(30, 41, 59, 0.08);
-      --accent: #059669;
-      --accent-rgb: 5, 150, 105;
-      --accent-secondary: #7c3aed;
-      --topik-i: #059669;
-      --topik-ii: #e11d48;
-      --card-bg: #ffffff;
-      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-
     /* Hiệu ứng chuyển đổi mượt mà */
     body { 
       background-color: var(--bg); 
       color: var(--text); 
       transition: background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), color 0.4s ease; 
     }
+    /* Các style khác giữ nguyên, tham chiếu đến các biến trong mau-sac.css */
 
     .theme-transition * {
       transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease !important;
@@ -56,12 +27,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* Tối ưu hóa UI TOPIK - Limited & Luxury Edition */
     .topik-hero {
-      background: linear-gradient(165deg, var(--bg-alt), #000);
-      border: 1px solid var(--border);
+      background: var(--topik-gradient-i);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
       border-radius: 32px;
       padding: 40px;
       margin-bottom: 25px;
-      box-shadow: inset 0 0 40px rgba(16, 185, 129, 0.03);
+      box-shadow: 0 20px 50px rgba(11, 31, 58, 0.15);
       position: relative;
     }
     .topik-stat-pill {
@@ -108,9 +79,10 @@ document.addEventListener("DOMContentLoaded", () => {
     bindSidebar();
     window.bindChat?.();
     window.bindVocab?.();
-    window.bindGrammar?.();
+    window.bindGrammar?.(); // Giữ nguyên
     window.bindQuiz?.();
     bindThemeToggle();
+    bindTopbarAuth();
     window.loadWrongBank?.();
 
     // Render dữ liệu ban đầu
@@ -123,35 +95,134 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => (document.body.style.opacity = "1"), 100);
 
     $$(".pane-header").forEach((el) => (el.style.position = "static"));
-    switchTab("conversation");
+    switchTab("vocab");
+  }
+
+  async function loadDashboardStats() {
+    const token = localStorage.getItem("dinz_user_token");
+    if (!token) return;
+    try {
+      const res = await fetch("/api/user/debug/storage", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const json = await res.json();
+      if (json.success) {
+        const data = json.data;
+        const grid = document.getElementById("homeStatsGrid");
+        const stats = [
+          {
+            label: "Sách đã nạp",
+            val: data.books,
+            icon: "📚",
+            color: "var(--primary)",
+          },
+          {
+            label: "Từ vựng",
+            val: data.vocabulary,
+            icon: "Aa",
+            color: "var(--mint)",
+          },
+          {
+            label: "Ngữ pháp",
+            val: data.grammar,
+            icon: "📝",
+            color: "var(--purple)",
+          },
+          {
+            label: "Câu hỏi TOPIK",
+            val: data.topikQuestions,
+            icon: "🏆",
+            color: "var(--orange)",
+          },
+        ];
+        grid.innerHTML = stats
+          .map(
+            (s) => `
+          <div class="stat-card">
+            <div style="background: ${s.color}15; color: ${s.color}; width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; font-size: 20px;">${s.icon}</div>
+            <div style="font-size: 30px; font-weight: 800;">${s.val}</div>
+            <div style="color: var(--muted); font-size: 14px;">${s.label}</div>
+          </div>
+        `,
+          )
+          .join("");
+      }
+    } catch (e) {}
   }
 
   function bindThemeToggle() {
     const toggleBtn = document.getElementById("darkToggle");
     if (!toggleBtn) return;
 
-    const savedTheme = localStorage.getItem("theme") || "dark";
-    if (savedTheme === "light") {
-      document.body.classList.add("light-mode");
-      toggleBtn.innerHTML = "☀️";
-    } else {
-      document.body.classList.remove("light-mode");
+    const savedTheme = localStorage.getItem("theme") || "light";
+    if (savedTheme === "dark") {
+      document.documentElement.classList.add("dark-mode");
       toggleBtn.innerHTML = "🌙";
+    } else {
+      document.documentElement.classList.remove("dark-mode");
+      toggleBtn.innerHTML = "☀️";
     }
 
     toggleBtn.addEventListener("click", (e) => {
       e.preventDefault();
       // Thêm class tạm thời để kích hoạt transition mượt mà trên toàn bộ các thành phần
       document.documentElement.classList.add("theme-transition");
-      const isLight = document.body.classList.toggle("light-mode");
+      const isDark = document.documentElement.classList.toggle("dark-mode");
       setTimeout(
         () => document.documentElement.classList.remove("theme-transition"),
         500,
       );
 
-      toggleBtn.innerHTML = isLight ? "☀️" : "🌙";
-      localStorage.setItem("theme", isLight ? "light" : "dark");
+      toggleBtn.innerHTML = isDark ? "🌙" : "☀️";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
       clickSound.play().catch(() => {});
+    });
+  }
+
+  // ── Kết nối nút Đăng nhập / Đăng xuất trên Topbar ──
+  function bindTopbarAuth() {
+    const loginBtn = $("#topbarLoginBtn");
+    const logoutBtn = $("#topbarLogoutBtn");
+    const userName = $("#topbarUserName");
+
+    // Đọc trạng thái đăng nhập từ localStorage
+    const userId = localStorage.getItem("dinz_user_id");
+    const userEmail = localStorage.getItem("dinz_user_email") || "";
+    const token = localStorage.getItem("dinz_user_token");
+
+    if (token && userId) {
+      // Đã đăng nhập
+      if (loginBtn) loginBtn.style.display = "none";
+      if (logoutBtn) logoutBtn.style.display = "inline-flex";
+      if (userName) {
+        userName.textContent = userEmail.split("@")[0] || "Thành viên";
+        userName.style.display = "inline";
+      }
+    }
+
+    loginBtn?.addEventListener("click", () => {
+      // Mở modal đăng nhập nếu có AuthUI, nếu không chuyển sang trang login
+      if (window.AuthUI?.showLoginModal) {
+        window.AuthUI.showLoginModal();
+      } else {
+        window.location.href = "/login.html";
+      }
+    });
+
+    logoutBtn?.addEventListener("click", () => {
+      localStorage.removeItem("dinz_user_token");
+      localStorage.removeItem("dinz_user_id");
+      localStorage.removeItem("dinz_user_email");
+      if (loginBtn) {
+        loginBtn.style.display = "inline-flex";
+      }
+      if (logoutBtn) {
+        logoutBtn.style.display = "none";
+      }
+      if (userName) {
+        userName.style.display = "none";
+      }
+      window.DinZ?.showToast?.("Đã đăng xuất thành công", "info");
     });
   }
 
@@ -183,13 +254,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const titles = {
-      conversation: "Nói chuyện với AI",
+      conversation: "Tra cứu thông minh",
       vocab: "Từ vựng",
       grammar: "Ngữ pháp",
       topik: "Giải đề TOPIK",
       quiz: "Luyện tập Quiz",
       books: "Thư viện sách",
-      "ai-practice": "AI Luyện Phát Âm & Giao Tiếp",
+      translation: "Dịch nâng cao",
+      "ai-practice": "Luyện Phát Âm",
       flashcards: "Flash card - Thẻ ghi nhớ",
     };
 
@@ -216,6 +288,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Đảm bảo Quiz luôn ở trạng thái sẵn sàng khi chuyển tab
     if (tab === "quiz" && window.renderQuizStart) {
+      // Ẩn header điểm khi ở màn hình bắt đầu
+      const quizHeader = $("#quizHeader");
+      if (quizHeader) quizHeader.style.display = "none";
+
       window.renderQuizStart();
     }
 

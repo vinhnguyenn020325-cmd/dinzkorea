@@ -1,0 +1,74 @@
+/* 
+   ============================================================
+   TRUNG TÂM ĐIỀU KHIỂN MÀU SẮC (LUXURY EXECUTIVE THEME)
+   Mặc định: Chế độ Tối (Dark Mode)
+   Ghi đè: .light-mode (Chế độ Sáng)
+   ============================================================ 
+*/
+
+:root {
+  /* [1] CHẾ ĐỘ TỐI (DARK MODE - DEFAULT) */
+  --bg: #020617; /* Midnight Navy */
+  --bg-alt: #0f172a; /* Deep Slate */
+  --text: #f1f5f9; /* Chỉnh lại Snow White cho rõ nét hơn */
+  --text-muted: #64748b; /* Muted Blue Grey */
+
+  /* [2] THÀNH PHẦN THẺ (CARDS) */
+  --card-bg: #1e293b; /* Slate Card */
+  --border: rgba(113, 56, 56, 0.08);
+  --shadow: 0 20px 40px rgba(131, 70, 70, 0.4);npm 
+
+  /* [3] MÀU CHỦ ĐẠO & ĐIỂM NHẤN */
+  --accent: #0f4c81; /* Classic Blue */
+  --accent-rgb: 15, 76, 129;
+  --accent-secondary: #0284c7;
+  --gold: #c0a15e; /* Champagne Gold */
+
+  /* --- NÚT BẤM PHÁT ÂM (DEEP STEEL BLUE) --- */
+  --btn-speak-bg: #38547b; /* Xanh dương nhạt tối (Slate 700) */
+  --btn-speak-text: #f1f5f9;
+
+  /* [4] MÀU SẮC THEO MỤC (ĐỒNG BỘ XANH DƯƠNG NHẠT TỐI) */
+  --vocab-color: #93c5fd; /* Muted Sky Blue */
+  --grammar-color: #60a5fa; /* Steel Blue */
+  --book-color: #0284c7; /* Premium Ocean */
+
+  /* MÀU ĐẶC THÙ TOPIK */
+  --topik-i: #0b1f3a;
+  --topik-ii: #0f4c81;
+  --topik-gradient-i: linear-gradient(135deg, #0f172a, #0a192f);
+  --topik-gradient-ii: linear-gradient(135deg, #0f172a, #2d0a0a);
+
+  /* [5] TRẠNG THÁI */
+  --success: #10b981;
+  --error: #bb3e3e;
+  --warning: #f59e0b;
+  --mint: #059669;
+}
+
+/* [6] CHẾ ĐỘ SÁNG (LIGHT MODE) */
+body.light-mode {
+  --bg: #f8fafc;
+  --bg-alt: #ffffff;
+  --text: #0f172a; /* Navy Dark */
+  --text-muted: #64748b;
+
+  --card-bg: #ffffff;
+  --border: #e2e8f0;
+  --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+  --accent: #0b1f3a;
+  --accent-secondary: #0284c7;
+
+  --btn-speak-bg: #1e3a8a; /* Navy Deep ở chế độ sáng */
+  --btn-speak-text: #ffffff;
+
+  --vocab-color: #1e40af; /* Navy Deep */
+  --grammar-color: #1d4ed8; /* Dark Blue */
+  --book-color: #0f172a;
+
+  --topik-i: #f1f5f9;
+  --topik-ii: #e2e8f0;
+  --topik-gradient-i: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  --topik-gradient-ii: linear-gradient(135deg, #f8fafc, #f1f5f9);
+}

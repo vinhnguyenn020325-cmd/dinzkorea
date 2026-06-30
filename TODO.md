@@ -1,27 +1,39 @@
-# TODO - Upgrade & Login Fix
+# TODO - DinZ Korea audit & isolation upgrade
 
-## Phase 1: Diagnose
+## Phase A — Xóa Google Translate + disable AI code paths
 
-- [x] Read auth/login/dashboard/index/preauth/api-user/server.js
-- [ ] Identify which FE calls fail to attach Authorization header (if any)
+- [ ] server.js: xóa logic gọi translate.googleapis.com trong POST /api/translate-words
+- [ ] server.js: đảm bảo POST /api/translate-words chỉ tra cứu nội bộ từ dictionary/local vocab; nếu không có trả "Chưa dịch"
+- [ ] books-ui.js: xóa auto-translate call /api/translate-words
+- [ ] topik-upload-ui.js: xóa auto-translate call /api/translate-words
+- [ ] xóa/vô hiệu hóa các file AI connector/engine còn lại: openai-connector.js, vector_store.js, offline-answer-engine.js, offline-ai-core.js (nếu còn import)
 
-## Phase 2: Fix server runtime
+## Phase B — User isolation đúng contract /api/user/\*
 
-- [x] Repair `server.js` structure (current file appears corrupted/truncated)
-- [ ] Fix remaining syntax errors in `server.js` (file currently still does not pass `node -c`)
+- [ ] server.js: loại bỏ các route TOPIK đọc kho chung (knowledge-db/topik_questions.json ...)
+- [ ] server.js: gắn auth middleware bắt buộc cho toàn bộ endpoints dữ liệu per-user
+- [ ] server.js: thêm/chuẩn hóa endpoints theo contract:
+  - [ ] POST /api/auth/register, POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me
+  - [ ] POST /api/user/books/upload, GET /api/user/books, DELETE /api/user/books/:filename
+  - [ ] POST /api/user/topik/upload, POST /api/user/topik/save-questions, GET /api/user/topik/uploaded-exams, GET /api/user/topik/full/:examKey, DELETE /api/user/topik/exams/:examKey
+- [ ] topik-ui.js: đổi các fetch sang /api/user/topik/\* và luôn gửi Authorization header
+- [ ] chat-search UI: đảm bảo không dùng POST /api/search (global)
 
-- [ ] Verify auth guard doesn't block required pages/APIs
+## Phase C — Migration script
 
-## Phase 3: Fix FE protected API calls
+- [ ] scripts/migrate-to-private-knowledge-user.js
+- [ ] migrate TOPIK/questions từ knowledge-db sang private-knowledge-user/{userId} khi có mapping chắc chắn
+- [ ] migrate books/vocab/grammar/flashcards/quiz-results/search-logs theo schema mới
 
-- [ ] Update `books-ui.js` / `topik-ui.js` / `topik-upload-ui.js` to always send `Authorization: Bearer <token>` when calling protected endpoints
+## Phase D — UI/UX
 
-## Phase 4: Login UX like a “web app”
+- [ ] style.css: chuyển sang light theme mặc định (không dark mặc định)
+- [ ] dashboard.html + các JS: đổi text "AI Chat" -> "Tra cứu thông minh"
+- [ ] chat.js/scripts: chỉ hiển thị tra cứu (không AI)
 
-- [ ] After successful login, redirect to `/dashboard` (or desired route) instead of only reload
-- [ ] Ensure `preauth.js` gate dismisses immediately after token set
+## Testing & Security
 
-## Phase 5: Verification
-
-- [ ] `npm start`
-- [ ] Manual smoke test: /login -> login -> /dashboard -> trigger a protected API request
+- [ ] Test commands (smoke tests)
+- [ ] Security checklist
+- [ ] User isolation checklist
+- [ ] Deploy checklist

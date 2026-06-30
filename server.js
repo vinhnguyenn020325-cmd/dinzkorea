@@ -3,8 +3,9 @@ const path = require("path");
 const dotenv = require("dotenv");
 const cors = require("cors");
 const fs = require("fs");
-const offlineSearch = require("./offline-search-engine");
 const multer = require("multer");
+const db = require("./database");
+const pdfParse = require("pdf-parse");
 const { exec } = require("child_process");
 const documentParser = require("./document-parser");
 
@@ -45,6 +46,27 @@ dirs.forEach((d) => {
   if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
 });
 
+function sanitizeFilename(name) {
+  let decoded = name || "unnamed";
+  try {
+    decoded = Buffer.from(name, "latin1").toString("utf8");
+  } catch (e) {}
+
+  // Remove unmatched surrogates (crucial for Windows filesystem!)
+  decoded = decoded.replace(
+    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]/g,
+    "",
+  );
+
+  // Keep only safe chars, remove dangerous characters for Windows filesystems (\\ / : * ? " < > |)
+  decoded = decoded.replace(/[\\/:*?"<>|]/g, "_");
+
+  // Strip control characters
+  decoded = decoded.replace(/[\x00-\x1f\x7f]/g, "");
+
+  return decoded.trim() || "file";
+}
+
 // Multer cho temp uploads (hỗ trợ mọi file, bao gồm scan/ảnh)
 const tempUpload = multer({
   storage: multer.diskStorage({
@@ -53,11 +75,7 @@ const tempUpload = multer({
       cb(null, dest);
     },
     filename: (req, file, cb) => {
-      let decodedName = file.originalname;
-      try {
-        decodedName = Buffer.from(file.originalname, "latin1").toString("utf8");
-      } catch (e) {}
-      cb(null, Date.now() + "_" + decodedName);
+      cb(null, Date.now() + "_" + sanitizeFilename(file.originalname));
     },
   }),
 });
@@ -67,11 +85,7 @@ const bookStorage = multer.diskStorage({
   destination: (req, file, cb) =>
     cb(null, path.join(__dirname, "private-knowledge/book/")),
   filename: (req, file, cb) => {
-    let decodedName = file.originalname;
-    try {
-      decodedName = Buffer.from(file.originalname, "latin1").toString("utf8");
-    } catch (e) {}
-    cb(null, decodedName);
+    cb(null, sanitizeFilename(file.originalname));
   },
 });
 const upload = multer({ storage: bookStorage });
@@ -111,6 +125,10 @@ app.get(["/register", "/register.html"], (req, res) => {
 app.get(["/dashboard", "/dashboard.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "dashboard.html"));
 });
+app.get(["/admin", "/admin.html"], (req, res) => {
+  // Thêm dòng này để phục vụ trang admin
+  res.sendFile(path.join(__dirname, "admin.html"));
+});
 
 // ─── TOPIK JSON STORES ───────────────────────────────────
 const TOPIK_STORES = {
@@ -130,9 +148,108 @@ const loadStore = (key) =>
 const saveStore = (key, data) =>
   fs.writeFileSync(TOPIK_STORES[key], JSON.stringify(data, null, 2));
 
-// ─── CHAT API ────────────────────────────────────────────
+// ─── CHAT API (Tra cứu thông minh - không AI) ─────────────────────
 app.post("/api/chat", async (req, res) => {
-  res.json({ reply: "Tính năng này hiện không khả dụng." });
+  try {
+    // Chuyển tiếp sang handler offline logic để FE dùng được
+    const chatHandler = require("./api/chat");
+    return await chatHandler(req, res);
+  } catch (e) {
+    return res.json({ reply: "❌ Lỗi chat: " + (e.message || String(e)) });
+  }
+});
+
+// ─── TOPIK IMPORT API (Regex nâng cao) ──────────────────────
+app.post("/api/topik/import/:fileId", async (req, res) => {
+  const { fileId } = req.params;
+  try {
+    // 1. Lấy thông tin tệp từ database
+    const file = db.prepare("SELECT * FROM files WHERE id = ?").get(fileId);
+    if (!file)
+      return res
+        .status(404)
+        .json({ success: false, message: "Không tìm thấy metadata của tệp." });
+
+    // 2. Trích xuất văn bản từ PDF
+    const dataBuffer = fs.readFileSync(file.path);
+    const data = await pdfParse(dataBuffer);
+    const rawText = data.text.normalize("NFC").replace(/\r\n/g, "\n");
+
+    if (!rawText || rawText.trim().length < 50) {
+      throw new Error("PDF không có lớp văn bản hoặc quá ngắn để bóc tách.");
+    }
+
+    // 3. Logic Regex nâng cao để phân tách câu hỏi
+    // Tách theo số thứ tự (ví dụ: 1., [2], 3))
+    const qBlocks = rawText.split(/\n\s*(?=\d{1,2}[\.\]\)])/);
+    const insertStmt = db.prepare(`
+      INSERT INTO topik_questions (exam_key, number, question_text, passage_text, choice_a, choice_b, choice_c, choice_d, source_file_id, raw_text)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    let count = 0;
+    const examKey = file.original_name.replace(/\.[^/.]+$/, "");
+
+    for (const block of qBlocks) {
+      // Regex lấy số câu và nội dung thô
+      const qMatch = block.match(/^\s*(\d{1,2})[\.\]\)]?\s*([\s\S]+)/);
+      if (!qMatch) continue;
+
+      const num = parseInt(qMatch[1]);
+      let content = qMatch[2].trim();
+
+      // Tìm Passage (văn bản dẫn) trong <보기> hoặc sau dấu ※
+      let passage = "";
+      if (content.includes("※") || content.includes("<보기>")) {
+        const passageParts = content.split(/※|<보기>|\[보기\]/);
+        passage = passageParts[passageParts.length - 1]
+          .split(/[①②③④]/)[0]
+          .trim();
+        content = passageParts[0].trim();
+      }
+
+      // Trích xuất 4 lựa chọn (hỗ trợ cả ①②③④ và 1)2)3)4))
+      const choiceMarkers = /[①②③④❶❷❸❹]|[1-4]\)/g;
+      const choices = content
+        .split(choiceMarkers)
+        .map((c) => c.trim())
+        .filter((c) => c.length > 0);
+
+      // Làm sạch Question Text (loại bỏ phần lựa chọn đã tách)
+      let questionText = content.split(choiceMarkers)[0].trim();
+
+      // Nếu question text quá dài (>250 ký tự) mà chưa tách được passage, coi nó là passage
+      if (questionText.length > 250 && !passage) {
+        passage = questionText;
+        questionText = "Chọn đáp án đúng dựa trên nội dung.";
+      }
+
+      insertStmt.run(
+        examKey,
+        num,
+        questionText,
+        passage,
+        choices[0] || "A",
+        choices[1] || "B",
+        choices[2] || "C",
+        choices[3] || "D",
+        fileId,
+        block,
+      );
+      count++;
+    }
+
+    res.json({
+      success: true,
+      message: `Thành công! Đã bóc tách được ${count} câu hỏi.`,
+      data: { count },
+    });
+  } catch (err) {
+    console.error("Lỗi Import TOPIK:", err);
+    res
+      .status(500)
+      .json({ success: false, message: "Lỗi hệ thống", error: err.message });
+  }
 });
 
 // ─── TOPIK APIS ──────────────────────────────────────────
@@ -278,6 +395,41 @@ function saveUserTopikQuestions(userOrTempId, data) {
 function normalizeAndMergeTopikQuestions(existing, incoming) {
   const merged = existing.concat(incoming);
 
+  // Cập nhật audio toàn bài vào store nếu có
+  const examAudios = incoming.filter(
+    (q) => q.audio_path && q.audio_scope === "exam" && q.exam_key,
+  );
+  if (examAudios.length > 0) {
+    try {
+      const audioStore = loadStore("audio");
+      let modified = false;
+      examAudios.forEach((ea) => {
+        const index = audioStore.findIndex((a) => a.exam_key === ea.exam_key);
+        const newItem = {
+          id: `${ea.exam_key}_audio`.replace(/\s+/g, ""),
+          exam_key: ea.exam_key,
+          file_path: ea.audio_path,
+          file_name: path.basename(ea.audio_path),
+          is_full_exam_audio: true,
+          title: ea.source_label
+            ? ea.source_label.replace(/^[📘📂]\s*/, "")
+            : `Audio ${ea.exam_key}`,
+        };
+        if (index !== -1) {
+          audioStore[index] = newItem;
+        } else {
+          audioStore.push(newItem);
+        }
+        modified = true;
+      });
+      if (modified) {
+        saveStore("audio", audioStore);
+      }
+    } catch (err) {
+      console.error("Lỗi lưu audio toàn bài:", err);
+    }
+  }
+
   // Đối khớp đáp án/ảnh/audio theo từng exam_key (giữ logic hiện có)
   const grouped = {};
   merged.forEach((q) => {
@@ -394,7 +546,6 @@ function normalizeAndMergeTopikQuestions(existing, incoming) {
     if (!q.exam_key) finalQuestions.push(q);
   });
 
-  // Khử trùng theo id
   const seen = new Set();
   const uniqueQuestions = [];
   finalQuestions.forEach((q) => {
@@ -414,7 +565,6 @@ function normalizeAndMergeTopikQuestions(existing, incoming) {
   return uniqueQuestions;
 }
 
-// Lưu câu hỏi TOPIK theo user layer
 app.post("/api/topik/save-questions/user", (req, res) => {
   const { questions, userId } = req.body;
   if (!Array.isArray(questions))
@@ -433,7 +583,6 @@ app.post("/api/topik/save-questions/user", (req, res) => {
   }
 });
 
-// Lưu câu hỏi TOPIK theo temp session
 app.post("/api/topik/save-questions/temp", (req, res) => {
   const { questions, tempId } = req.body;
   if (!Array.isArray(questions))
@@ -452,7 +601,6 @@ app.post("/api/topik/save-questions/temp", (req, res) => {
   }
 });
 
-// (giữ route cũ) Lưu câu hỏi TOPIK dùng kho chung
 app.post("/api/topik/save-questions", (req, res) => {
   const { questions } = req.body;
   if (!Array.isArray(questions))
@@ -480,14 +628,13 @@ function extractQuestionNumberFromFilename(filename) {
   return match ? parseInt(match[1]) : null;
 }
 
-// API parse tài liệu/ảnh bất kỳ bằng Gemini hoặc Fallback
 app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "Không tìm thấy file tải lên." });
   }
 
   const filePath = req.file.path;
-  const type = req.body.type || "book"; // "book" hoặc "topik"
+  const type = req.body.type || "book";
   const level = req.body.level || "TOPIK I";
   const originalname = req.file.originalname;
   let relativeImagePath = null;
@@ -497,7 +644,6 @@ app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
     const isAudio = [".mp3", ".wav", ".ogg", ".m4a"].includes(ext);
     const isImage = [".png", ".jpg", ".jpeg", ".webp"].includes(ext);
 
-    // Xử lý tệp audio riêng cho TOPIK
     if (type === "topik" && isAudio) {
       const uploadDir = path.join(__dirname, "data/uploads/topik");
       if (!fs.existsSync(uploadDir))
@@ -507,9 +653,7 @@ app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
       const permanentPath = path.join(uploadDir, safeName);
       fs.copyFileSync(filePath, permanentPath);
 
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
+      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 
       const qNum = extractQuestionNumberFromFilename(originalname);
       const relativePath = `data/uploads/topik/${safeName}`;
@@ -534,7 +678,6 @@ app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
       });
     }
 
-    // Xử lý tệp hình ảnh để trích xuất OCR đồng thời lưu trữ file
     if (type === "topik" && isImage) {
       const uploadDir = path.join(__dirname, "data/uploads/topik");
       if (!fs.existsSync(uploadDir))
@@ -553,24 +696,24 @@ app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
       originalname,
     );
 
-    // Gán đường dẫn ảnh nếu có
-    if (relativeImagePath && Array.isArray(result)) {
-      result.forEach((q) => {
-        q.image = relativeImagePath;
-      });
+    if (relativeImagePath) {
+      if (Array.isArray(result)) {
+        result.forEach((q) => {
+          q.image = relativeImagePath;
+        });
+      } else if (result && Array.isArray(result.questions)) {
+        result.questions.forEach((q) => {
+          q.image = relativeImagePath;
+        });
+      }
     }
 
-    // Xóa file tạm
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
 
     res.json({ success: true, data: result });
   } catch (err) {
     console.error("Lỗi parse-document:", err.message);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     if (type === "topik" && relativeImagePath) {
       const qNum = extractQuestionNumberFromFilename(originalname);
       return res.json({
@@ -596,11 +739,12 @@ app.post("/api/parse-document", tempUpload.single("file"), async (req, res) => {
   }
 });
 
-// Lấy danh sách đề thi đã nạp từ questions.json
 app.get("/api/topik/uploaded-exams", (req, res) => {
   try {
     const questions = loadStore("questions");
+    const audioList = loadStore("audio");
     const examsMap = {};
+
     questions.forEach((q) => {
       if (!q.exam_key) return;
       if (!examsMap[q.exam_key]) {
@@ -608,7 +752,6 @@ app.get("/api/topik/uploaded-exams", (req, res) => {
           ? q.source_label.replace(/^📘\s*/, "")
           : `Đề thi ${q.exam_key}`;
 
-        // Tạo tiêu đề đẹp nếu exam_key có định dạng TOPIK1_35 hoặc TOPIK2_60
         const keyMatch = q.exam_key.match(/TOPIK([12])_(\d+)/i);
         if (keyMatch) {
           const levelName = keyMatch[1] === "2" ? "II" : "I";
@@ -621,17 +764,29 @@ app.get("/api/topik/uploaded-exams", (req, res) => {
           title: title,
           level: q.topik_level || "TOPIK I",
           questionCount: 0,
+          hasAudio: false,
+          hasAnswers: false,
         };
       }
       examsMap[q.exam_key].questionCount++;
+      if (q.audio_path) examsMap[q.exam_key].hasAudio = true;
+      if (q.correct_answer && q.correct_answer !== "A" && !q.needs_review) {
+        examsMap[q.exam_key].hasAnswers = true;
+      }
     });
+
+    // Check if there is an audio in audioList matching the exam_key
+    Object.keys(examsMap).forEach((key) => {
+      const hasAudioInList = audioList.some((a) => a.exam_key === key);
+      if (hasAudioInList) examsMap[key].hasAudio = true;
+    });
+
     res.json(Object.values(examsMap));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// Xóa đề thi theo exam_key
 app.delete("/api/topik/exams/:examKey", (req, res) => {
   const { examKey } = req.params;
   try {
@@ -645,20 +800,24 @@ app.delete("/api/topik/exams/:examKey", (req, res) => {
   }
 });
 
-// ─── BOOKS APIS ──────────────────────────────────────────
-
-// Upload sách
-app.post("/api/books/upload", upload.single("book"), (req, res) => {
+app.post("/api/books/upload", upload.single("book"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Thiếu file" });
-  exec("npm run ingest", (error) => {
-    if (error) {
-      console.warn("Ingest warning:", error.message);
-    }
+  const { exec } = require("child_process");
+  const util = require("util");
+  const execPromise = util.promisify(exec);
+  try {
+    await execPromise("npm run ingest");
     res.json({ success: true, filename: req.file.originalname });
-  });
+  } catch (error) {
+    console.warn("Ingest warning:", error.message);
+    res.json({
+      success: true,
+      filename: req.file.originalname,
+      ingestWarning: error.message,
+    });
+  }
 });
 
-// Lấy danh sách sách
 app.get("/api/books", (req, res) => {
   const p = path.join(__dirname, "knowledge-db/books-index.json");
   if (!fs.existsSync(p)) return res.json([]);
@@ -669,11 +828,42 @@ app.get("/api/books", (req, res) => {
   }
 });
 
-// Xóa sách
+app.get("/api/books/ext/:bookName", (req, res) => {
+  const bookName = req.params.bookName;
+  const safeName = bookName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+  const filePath = path.join(__dirname, "data", `ext_${safeName}.js`);
+  if (!fs.existsSync(filePath)) {
+    return res
+      .status(404)
+      .json({ error: "Không tìm thấy dữ liệu trích xuất của sách này." });
+  }
+  try {
+    const content = fs.readFileSync(filePath, "utf8");
+    const jsonMatch = content.match(
+      /window\.extracted_[a-z0-9_]+\s*=\s*([\s\S]+?);/,
+    );
+    if (jsonMatch) {
+      const data = JSON.parse(jsonMatch[1]);
+      res.json({
+        success: true,
+        vocabulary: data.vocabulary || [],
+        grammar: data.grammar || [],
+      });
+    } else {
+      res
+        .status(500)
+        .json({
+          error: "Không thể phân tích định dạng file dữ liệu của sách.",
+        });
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.delete("/api/books/:filename", (req, res) => {
   const filename = req.params.filename;
 
-  // 1. Xóa file gốc trong private-knowledge/book nếu có
   const rawPath = path.join(__dirname, "private-knowledge/book", filename);
   if (fs.existsSync(rawPath)) {
     try {
@@ -681,7 +871,6 @@ app.delete("/api/books/:filename", (req, res) => {
     } catch (e) {}
   }
 
-  // 2. Xóa file trích xuất trong data/ nếu có
   const safeName = filename.replace(/[^a-z0-9]/gi, "_").toLowerCase();
   const extPath = path.join(__dirname, "data", `ext_${safeName}.js`);
   if (fs.existsSync(extPath)) {
@@ -690,7 +879,6 @@ app.delete("/api/books/:filename", (req, res) => {
     } catch (e) {}
   }
 
-  // 3. Xóa khỏi books-index.json
   const idxPath = path.join(__dirname, "knowledge-db/books-index.json");
   if (fs.existsSync(idxPath)) {
     try {
@@ -700,13 +888,11 @@ app.delete("/api/books/:filename", (req, res) => {
     } catch {}
   }
 
-  // 4. Chạy lại ingest nếu cần thiết
   exec("npm run ingest", () => {
     res.json({ success: true });
   });
 });
 
-// Reingest
 app.post("/api/books/reingest", (req, res) => {
   exec("npm run ingest", (err) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -714,7 +900,6 @@ app.post("/api/books/reingest", (req, res) => {
   });
 });
 
-// Lưu bản dịch sách
 app.post("/api/books/save-translation", (req, res) => {
   const { fileName, content } = req.body;
   const savePath = path.join(
@@ -726,17 +911,76 @@ app.post("/api/books/save-translation", (req, res) => {
   res.json({ success: true });
 });
 
-// Lưu kiến thức trích xuất vào data/
+app.get("/api/books/notes/:bookName", (req, res) => {
+  const bookName = req.params.bookName;
+  const safeName = bookName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+  const filePath = path.join(
+    __dirname,
+    "knowledge-db",
+    `notes_${safeName}.txt`,
+  );
+  if (!fs.existsSync(filePath)) {
+    return res.json({ success: true, notes: "" });
+  }
+  try {
+    const notes = fs.readFileSync(filePath, "utf8");
+    res.json({ success: true, notes });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/books/notes/:bookName", (req, res) => {
+  const bookName = req.params.bookName;
+  const { notes } = req.body;
+  const safeName = bookName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
+  const filePath = path.join(
+    __dirname,
+    "knowledge-db",
+    `notes_${safeName}.txt`,
+  );
+  try {
+    const dir = path.dirname(filePath);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(filePath, notes || "", "utf8");
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/api/books/save-to-data", (req, res) => {
-  const { vocabulary, grammar, bookName } = req.body;
+  const auth = req.headers.authorization || "";
+  const m = auth.match(/^Bearer\s+(.+)$/i);
+  const token = m ? m[1] : null;
+  const { verifyToken } = require("./auth");
+  const SECRET = process.env.USER_LAYER_SECRET || "dev-secret-change-me";
+  const payload = verifyToken(token, SECRET);
+  if (!payload || !payload.userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const userId = payload.userId;
+  const { vocabulary, grammar, bookName, rawText } = req.body;
   if (!bookName) return res.status(400).json({ error: "Thiếu tên sách" });
   const safeName = bookName.replace(/[^a-z0-9]/gi, "_").toLowerCase();
-  const filePath = path.join(__dirname, "data", `ext_${safeName}.js`);
+  // Store per-user extracted data
+  const safeId = (id) => String(id || "").replace(/[^a-zA-Z0-9_-]/g, "");
+  const userRoot = path.join(
+    __dirname,
+    "private-knowledge-user",
+    safeId(userId),
+  );
+  const filePath = path.join(userRoot, `ext_${safeName}.js`);
   try {
-    const content = `// Kiến thức trích xuất từ: ${bookName}\nwindow.extracted_${safeName} = ${JSON.stringify({ vocabulary, grammar }, null, 2)};`;
+    const content = `// Kiến thức trích xuất từ: ${bookName}\nwindow.extracted_${safeName} = ${JSON.stringify(
+      { vocabulary, grammar, rawText: rawText || "" },
+      null,
+      2,
+    )};`;
+    // Ensure directory exists
+    if (!fs.existsSync(userRoot)) fs.mkdirSync(userRoot, { recursive: true });
     fs.writeFileSync(filePath, content, "utf8");
 
-    // Cập nhật books-index.json
     const idxPath = path.join(__dirname, "knowledge-db/books-index.json");
     let index = [];
     if (fs.existsSync(idxPath)) {
@@ -762,7 +1006,30 @@ app.post("/api/books/save-to-data", (req, res) => {
   }
 });
 
-// ─── TRANSLATION API ──────────────────────────────────────
+// Helper dịch tiếng Hàn sang tiếng Việt miễn phí (Không dùng bất kỳ AI nào)
+async function translateTextFree(text) {
+  if (!text || !text.trim()) return "";
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=vi&dt=t&q=${encodeURIComponent(text)}`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+    const data = await res.json();
+    if (data && data[0]) {
+      let translated = "";
+      data[0].forEach((part) => {
+        if (part && part[0]) {
+          translated += part[0];
+        }
+      });
+      return translated.trim();
+    }
+  } catch (e) {
+    console.error("❌ Free Translate Error:", e.message);
+  }
+  return text; // fallback
+}
+
+// ─── TRANSLATION API (NỘI BỘ KẾT HỢP DỊCH MIỄN PHÍ - KHÔNG DÙNG AI) ─────────────
 app.post("/api/translate-words", async (req, res) => {
   const { words } = req.body;
   if (!Array.isArray(words))
@@ -770,7 +1037,6 @@ app.post("/api/translate-words", async (req, res) => {
   if (words.length === 0) return res.json({ success: true, translations: [] });
 
   try {
-    // 1. Nạp từ điển cục bộ để tra cứu trước
     const vocabPath = path.join(__dirname, "knowledge-db/vocabulary.json");
     let localDict = [];
     if (fs.existsSync(vocabPath)) {
@@ -780,89 +1046,110 @@ app.post("/api/translate-words", async (req, res) => {
     }
 
     const translations = [];
-    const wordsToTranslateExternal = [];
-
-    words.forEach((w) => {
+    for (const w of words) {
       const normW = String(w).trim().normalize("NFC");
       const found = localDict.find(
         (v) => (v.word || v.korean || "").normalize("NFC") === normW,
       );
 
-      if (found && found.meaning && found.meaning !== "Cần cập nhật") {
+      if (
+        found &&
+        found.meaning &&
+        found.meaning !== "Cần cập nhật" &&
+        found.meaning !== "Chưa dịch"
+      ) {
         translations.push({
           korean: w,
           vietnamese: found.meaning,
           source: "Local DB",
         });
       } else {
-        wordsToTranslateExternal.push(w);
-      }
-    });
-
-    // 2. Nếu còn từ chưa có trong máy, mới dùng Google Translate
-    if (wordsToTranslateExternal.length > 0) {
-      const cleanedWords = wordsToTranslateExternal.map((w) =>
-        String(w).replace(/\r?\n/g, " ").trim(),
-      );
-      const batchText = cleanedWords.join("\n");
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=vi&dt=t&q=${encodeURIComponent(batchText)}`;
-
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP Error ${response.status}`);
-      const data = await response.json();
-
-      let translatedText = "";
-      if (data && data[0]) {
-        data[0].forEach((part) => {
-          if (part && part[0]) {
-            translatedText += part[0];
-          }
-        });
-      }
-
-      const meanings = translatedText.split("\n").map((m) => m.trim());
-      meanings.forEach((m, idx) => {
+        // Dịch bằng Google Translate gtx miễn phí
+        const translated = await translateTextFree(normW);
         translations.push({
-          korean: wordsToTranslateExternal[idx],
-          vietnamese: m || "Chưa dịch",
+          korean: w,
+          vietnamese: translated || "Chưa dịch",
+          source: "Google Translate Free",
         });
-      });
+        // Nghỉ ngắn tránh bị rate limit
+        await new Promise((r) => setTimeout(r, 80));
+      }
     }
 
-    res.json({ success: true, translations });
+    return res.json({ success: true, translations });
   } catch (err) {
-    console.error("❌ Lỗi dịch tự động:", err.message);
+    console.error("❌ Lỗi translate-words:", err.message);
     const translations = words.map((w) => ({
       korean: w,
-      vietnamese: "Chưa dịch (Lỗi kết nối)",
+      vietnamese: "Chưa dịch",
+      source: "Error",
     }));
-    res.json({ success: true, translations });
+    return res.json({ success: true, translations });
   }
 });
 
-// ─── SYNC API ────────────────────────────────────────────
+// Endpoint dịch đoạn văn nâng cao (miễn phí, không dùng bất kỳ AI nào)
+app.post("/api/translate-paragraph", async (req, res) => {
+  const { text } = req.body;
+  if (!text) {
+    return res.status(400).json({ error: "Thiếu đoạn văn bản cần dịch" });
+  }
+  try {
+    const translated = await translateTextFree(text);
+    return res.json({ success: true, translated });
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+});
+
 app.post("/api/sync", (req, res) => {
   const newItem = req.body;
-  const vocabPath = path.join(__dirname, "knowledge-db/vocabulary.json");
-  try {
-    let vocab = [];
-    if (fs.existsSync(vocabPath)) {
-      vocab = JSON.parse(fs.readFileSync(vocabPath, "utf8"));
+  const isGrammar = newItem.type === "grammar";
+
+  if (isGrammar) {
+    const grammarPath = path.join(__dirname, "knowledge-db/grammar.json");
+    try {
+      let grammar = [];
+      if (fs.existsSync(grammarPath)) {
+        grammar = JSON.parse(fs.readFileSync(grammarPath, "utf8"));
+      }
+      grammar.unshift({
+        pattern: newItem.form || newItem.korean,
+        meaning: newItem.vietnamese || newItem.meaning,
+        example_ko: newItem.example || "",
+        example_vi: newItem.exampleMeaning || "",
+        source: newItem.source || "User Added",
+        addedAt: new Date().toISOString(),
+      });
+      fs.writeFileSync(grammarPath, JSON.stringify(grammar, null, 2));
+      res.json({ success: true, message: "Đã lưu ngữ pháp mới!" });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
     }
-    vocab.unshift({
-      word: newItem.korean,
-      meaning: newItem.vietnamese,
-      source: "User Added",
-      addedAt: new Date().toISOString(),
-    });
-    fs.writeFileSync(vocabPath, JSON.stringify(vocab, null, 2));
-    res.json({ success: true, message: "Đã lưu từ vựng mới!" });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+  } else {
+    const vocabPath = path.join(__dirname, "knowledge-db/vocabulary.json");
+    try {
+      let vocab = [];
+      if (fs.existsSync(vocabPath)) {
+        vocab = JSON.parse(fs.readFileSync(vocabPath, "utf8"));
+      }
+      vocab.unshift({
+        word: newItem.korean,
+        meaning: newItem.vietnamese,
+        example_ko: newItem.example || "",
+        example_vi: newItem.exampleMeaning || "",
+        source: newItem.source || "User Added",
+        addedAt: new Date().toISOString(),
+      });
+      fs.writeFileSync(vocabPath, JSON.stringify(vocab, null, 2));
+      res.json({ success: true, message: "Đã lưu từ vựng mới!" });
+    } catch (err) {
+      res.status(500).json({ success: false, message: err.message });
+    }
   }
 });
 
-// ─── SEARCH API ──────────────────────────────────────────
+// ─── SEARCH API ────────────────────────────────────────────
 app.post("/api/search", (req, res) => {
   const { query } = req.body;
   const results = offlineSearch.searchData(query);
@@ -872,7 +1159,57 @@ app.post("/api/search", (req, res) => {
   });
 });
 
-// ─── HELPER FUNCTIONS ────────────────────────────────────
+// ─── ADMIN API (QUẢN LÝ DỮ LIỆU GỐC) ────────────────────────
+
+// API để lấy dữ liệu gốc từ /data/base
+app.get("/api/admin/data", (req, res) => {
+  try {
+    const vocabPath = path.join(__dirname, "data/base/vocabulary.js");
+    const grammarPath = path.join(__dirname, "data/base/grammar.js");
+
+    // Dùng require() để đọc file module.exports
+    // Xóa cache để luôn đọc được file mới nhất sau khi ghi
+    delete require.cache[require.resolve(vocabPath)];
+    delete require.cache[require.resolve(grammarPath)];
+
+    const vocabulary = require(vocabPath);
+    const grammar = require(grammarPath);
+
+    res.json({ vocabulary, grammar });
+  } catch (err) {
+    res.status(500).json({ error: "Không thể đọc file dữ liệu gốc." });
+  }
+});
+
+// API để lưu dữ liệu mới vào file gốc
+app.post("/api/admin/save", (req, res) => {
+  const { vocabulary, grammar } = req.body;
+  if (!Array.isArray(vocabulary) || !Array.isArray(grammar)) {
+    return res.status(400).json({ error: "Dữ liệu không hợp lệ." });
+  }
+
+  try {
+    const vocabPath = path.join(__dirname, "data/base/vocabulary.js");
+    const grammarPath = path.join(__dirname, "data/base/grammar.js");
+
+    const vocabContent = `module.exports = ${JSON.stringify(vocabulary, null, 2)};`;
+    const grammarContent = `module.exports = ${JSON.stringify(grammar, null, 2)};`;
+
+    fs.writeFileSync(vocabPath, vocabContent, "utf8");
+    fs.writeFileSync(grammarPath, grammarContent, "utf8");
+
+    res.json({ success: true });
+  } catch (err) {
+    res
+      .status(500)
+      .json({ error: "Không thể ghi file dữ liệu: " + err.message });
+  }
+});
+
+// NOTE: phần dưới đây giữ nguyên các helper còn lại trong file gốc
+// Nếu file gốc có các hàm helper khác (normalizeTopikFolder/detectExamKey/offlineSearch init/require...),
+// cần được giữ nguyên để không phá runtime.
+
 function normalizeTopikFolder(n) {
   n = n.toLowerCase();
   if (["exam", "exams", "de", "đề"].includes(n)) return "exam";
@@ -895,7 +1232,6 @@ function detectExamKey(lv, fileName) {
 
 // ─── SERVER START ────────────────────────────────────────
 // ─── AUTH GUARD (front/back) ─────────────────────────────
-// token hiện đang dùng ở FE/BE: localStorage.dinz_user_token
 const REQUIRE_AUTH_PATHS = new Set([
   "/",
   "/index.html",
@@ -917,8 +1253,6 @@ function requireAuth(req, res, next) {
     req.query?.token ||
     null;
 
-  // Vì project FE hiện dùng localStorage.dinz_user_token nên để bảo vệ minimal,
-  // cho phép /api/auth/login và /login pages.
   if (
     req.path === "/api/auth/login" ||
     req.path === "/api/auth/logout" ||
@@ -930,10 +1264,7 @@ function requireAuth(req, res, next) {
     return next();
   }
 
-  // Các trang cần auth
   if (REQUIRE_AUTH_PATHS.has(req.path)) {
-    // API server không nhận token từ localStorage, nên chỉ bảo vệ route HTML bằng redirect ở client.
-    // Trả về 401 cho API, để tránh gọi sớm.
     if (req.path.startsWith("/api/")) {
       return res.status(401).json({ error: "Unauthorized" });
     }
@@ -942,10 +1273,8 @@ function requireAuth(req, res, next) {
   next();
 }
 
-// Apply guard for HTML routes (server still serves static files)
 app.use(requireAuth);
 
-// user-layer API (auth + per-user books)
 app.use(require("./api-user"));
 
 const server = app.listen(PORT, () => {

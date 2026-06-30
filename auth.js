@@ -7,6 +7,10 @@ const base64url = (buf) =>
     .replace(/\+/g, "-")
     .replace(/\//g, "_");
 
+function hashPassword(password, salt) {
+  return crypto.createHmac("sha256", salt).update(password).digest("hex");
+}
+
 function signToken(payload, secret, ttlMs) {
   const iat = Date.now();
   const exp = iat + ttlMs;
@@ -47,4 +51,5 @@ function verifyToken(token, secret) {
 module.exports = {
   signToken,
   verifyToken,
+  hashPassword,
 };

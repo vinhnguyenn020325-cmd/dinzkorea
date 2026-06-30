@@ -1,7 +1,7 @@
-/**
- * openai-connector.js - ĐÃ VÔ HIỆU HÓA
- * Không còn dùng OpenAI. Hệ thống chỉ dùng Gemini AI + Offline Engine.
- */
+// OpenAI connector removed – no OpenAI usage as per user request
 module.exports = {
-  getAIAnswer: async () => null,
+  // Placeholder: functionality disabled
+  getAIAnswer: async () => {
+    throw new Error('OpenAI integration disabled');
+  },
 };

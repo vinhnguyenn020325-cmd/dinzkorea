@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin - Quản lý Dữ liệu Gốc</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          Oxygen,
+          Ubuntu,
+          Cantarell,
+          "Open Sans",
+          "Helvetica Neue",
+          sans-serif;
+        padding: 20px;
+        background-color: #f0f2f5;
+        color: #333;
+      }
+      .container {
+        max-width: 1200px;
+        margin: auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      }
+      h1,
+      h2 {
+        color: #1e293b;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 10px;
+      }
+      .grid-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+      .data-section {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .data-list {
+        max-height: 450px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 15px;
+      }
+      .data-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+      }
+      .item-text {
+        flex-grow: 1;
+      }
+      .item-text strong {
+        color: #0f172a;
+      }
+      .item-text small {
+        color: #475569;
+        display: block;
+        font-size: 0.8rem;
+      }
+      .item-actions button {
+        margin-left: 5px;
+        padding: 4px 8px;
+        font-size: 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        border: 1px solid transparent;
+      }
+      .btn-delete {
+        background-color: #fee2e2;
+        color: #b91c1c;
+        border-color: #fecaca;
+      }
+      .btn-edit {
+        background-color: #dbeafe;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      .form-group {
+        margin-bottom: 10px;
+      }
+      .form-group label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 4px;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .btn-save-all {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        background-color: #16a34a;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 30px;
+      }
+      .btn-save-all:hover {
+        background-color: #15803d;
+      }
+      @media (max-width: 900px) {
+        .grid-container {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Bảng quản trị Dữ liệu Gốc</h1>
+      <p>
+        Thêm, sửa, xóa từ vựng và ngữ pháp trong kho dữ liệu tĩnh của ứng dụng.
+        <br />
+        <strong>Lưu ý:</strong> Sau khi lưu, hãy chạy lại lệnh
+        <code>node scripts/build-library.js</code> để cập nhật file cho client.
+      </p>
+
+      <div class="grid-container">
+        <!-- Vocabulary Section -->
+        <div class="data-section">
+          <h2>Từ vựng</h2>
+          <form id="vocabForm">
+            <input type="hidden" id="vocabId" />
+            <div class="form-group">
+              <label for="vocabKorean">Tiếng Hàn</label>
+              <input type="text" id="vocabKorean" required />
+            </div>
+            <div class="form-group">
+              <label for="vocabVietnamese">Tiếng Việt</label>
+              <input type="text" id="vocabVietnamese" required />
+            </div>
+            <button type="submit">Thêm/Cập nhật Từ vựng</button>
+          </form>
+          <div id="vocabList" class="data-list"></div>
+        </div>
+
+        <!-- Grammar Section -->
+        <div class="data-section">
+          <h2>Ngữ pháp</h2>
+          <form id="grammarForm">
+            <input type="hidden" id="grammarId" />
+            <div class="form-group">
+              <label for="grammarFormInput">Cấu trúc</label>
+              <input type="text" id="grammarFormInput" required />
+            </div>
+            <div class="form-group">
+              <label for="grammarMeaning">Ý nghĩa</label>
+              <input type="text" id="grammarMeaning" required />
+            </div>
+            <button type="submit">Thêm/Cập nhật Ngữ pháp</button>
+          </form>
+          <div id="grammarList" class="data-list"></div>
+        </div>
+      </div>
+
+      <button id="saveAll" class="btn-save-all">💾 Lưu tất cả thay đổi</button>
+    </div>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

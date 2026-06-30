@@ -1,32 +1,22 @@
-# Dependency
-node_modules/
+# Dependencies
+/node_modules
 
-# Security (API Keys)
+# Private data and copyrighted materials
+# Thư mục này chứa sách, tài liệu PDF, DOCX... của cá nhân bạn.
+# KHÔNG NÊN đưa lên GitHub công khai để tránh vi phạm bản quyền.
+/private-knowledge/
+
+# Backups
+/backups/
+
+# Environment variables
+# Chứa các khóa API hoặc cấu hình nhạy cảm.
 .env
-.env.*
+*.env
 
-# Documents
-*.pdf
+# Temporary files from scripts
+/temp_zip/
 
-# Local Data & Cache
-private-knowledge/
-private-knowledge-user/
-knowledge-db/
-knowledge-db/*.json
-knowledge-db/ocr-cache/
-backups/
-temp_zip/
-data/uploads/
-data/ext_*.js
-
-# AI Logic & Clients
-groq-client.js
-xai-client.js
-offline-ai-core.js
-offline-rag-engine.js
-intent-detector.js
-offline-example-generator.js
-
-# System files
-*.log
+# OS-generated files
 .DS_Store
+Thumbs.db

@@ -9,62 +9,59 @@ window.renderTopikCategories = function () {
   const body = $("#topikBody");
   if (!body) return;
   body.innerHTML = `
-    <div style="margin-bottom: 30px;">
+    <div style="margin-bottom: 40px; text-align: center;">
       <h2 style="font-size: 2rem; font-weight: 900; color: var(--text); margin-bottom: 10px;">Trung tâm Luyện thi TOPIK</h2>
-      <p style="color: var(--text-muted);">Hệ thống đề thi chính thức với âm thanh và hình ảnh sống động</p>
+      <p style="color: var(--text-muted); font-size: 1.1rem; letter-spacing: 0.5px;">Hệ thống đề thi chính thức với trải nghiệm cao cấp</p>
     </div>
 
     <div class="topik-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px;">
       <!-- TOPIK I CARD -->
-      <div class="vocab-card topik-selectable-card" style="background: var(--card-bg); border-radius: 32px; color: var(--text); border-top: 6px solid var(--topik-i); padding: 35px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-        <div style="font-size: 2.5rem; margin-bottom: 15px;">📚</div>
+      <div class="vocab-card topik-selectable-card" style="background: var(--card-bg); border-radius: 40px; color: var(--text); padding: 40px; border: 1px solid var(--border); box-shadow: var(--shadow);">
+        <div style="font-size: 2.5rem; margin-bottom: 15px; filter: drop-shadow(0 5px 10px rgba(11,31,58,0.1));">📚</div>
         <h3 style="margin: 0 0 10px 0; font-size: 1.5rem; font-weight: 800;">TOPIK I (Sơ cấp)</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Cấp độ 1-2. Luyện tập kỹ năng nghe và đọc hiểu cơ bản.</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 30px;">Cấp độ 1-2. Luyện tập kỹ năng nghe và đọc hiểu cơ bản.</p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
-           <button class="btn-topik" style="width: 100%; background: var(--topik-i); border-radius: 25px; font-weight: 700;" data-level="TOPIK I" data-type="Đọc">📖 Phần Đọc</button>
-           <button class="btn-topik" style="width: 100%; background: var(--topik-i); border-radius: 25px; font-weight: 700;" data-level="TOPIK I" data-type="Nghe">🎧 Phần Nghe</button>
-           <button class="btn-topik" style="width: 100%; background: transparent; border: 2px solid var(--topik-i); color: var(--topik-i); border-radius: 25px; font-weight: 700;" data-level="TOPIK I" data-type="Full">🏁 Full Đề (Trộn)</button>
+           <button class="btn-topik" style="width: 100%; background: var(--topik-i); color: #fff; border-radius: 20px; font-weight: 700;" data-level="TOPIK I" data-type="Đọc">📖 Phần Đọc</button>
+           <button class="btn-topik" style="width: 100%; background: var(--topik-i); color: #fff; border-radius: 20px; font-weight: 700;" data-level="TOPIK I" data-type="Nghe">🎧 Phần Nghe</button>
+           <button class="btn-topik" style="width: 100%; background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); border-radius: 20px; font-weight: 700;" data-level="TOPIK I" data-type="Full">🏁 Full Đề (Trộn)</button>
         </div>
       </div>
 
       <!-- TOPIK II CARD -->
-      <div class="vocab-card topik-selectable-card" style="background: var(--card-bg); border-radius: 32px; color: var(--text); border-top: 6px solid var(--topik-ii); padding: 35px; border-left: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-        <div style="font-size: 2.5rem; margin-bottom: 15px;">🎓</div>
+      <div class="vocab-card topik-selectable-card" style="background: var(--card-bg); border-radius: 40px; color: var(--text); padding: 40px; border: 1px solid var(--border); box-shadow: var(--shadow);">
+        <div style="font-size: 2.5rem; margin-bottom: 15px; filter: drop-shadow(0 5px 10px rgba(15,76,129,0.1));">🎓</div>
         <h3 style="margin: 0 0 10px 0; font-size: 1.5rem; font-weight: 800;">TOPIK II (Trung-Cao)</h3>
-        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 25px;">Cấp độ 3-6. Thử thách với văn bản và hội thoại học thuật.</p>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 30px;">Cấp độ 3-6. Thử thách với văn bản và hội thoại học thuật.</p>
         <div style="display: flex; flex-direction: column; gap: 10px;">
-           <button class="btn-topik" style="width: 100%; background: var(--topik-ii); border-radius: 25px; font-weight: 700;" data-level="TOPIK II" data-type="Đọc">📖 Phần Đọc</button>
-           <button class="btn-topik" style="width: 100%; background: var(--topik-ii); border-radius: 25px; font-weight: 700;" data-level="TOPIK II" data-type="Nghe">🎧 Phần Nghe</button>
-           <button class="btn-topik" style="width: 100%; background: transparent; border: 2px solid var(--topik-ii); color: var(--topik-ii); border-radius: 25px; font-weight: 700;" data-level="TOPIK II" data-type="Full">🏁 Full Đề (Trộn)</button>
+           <button class="btn-topik" style="width: 100%; background: var(--topik-ii); color: #fff; border-radius: 20px; font-weight: 700;" data-level="TOPIK II" data-type="Đọc">📖 Phần Đọc</button>
+           <button class="btn-topik" style="width: 100%; background: var(--topik-ii); color: #fff; border-radius: 20px; font-weight: 700;" data-level="TOPIK II" data-type="Nghe">🎧 Phần Nghe</button>
+           <button class="btn-topik" style="width: 100%; background: transparent; border: 1.5px solid var(--gold); color: var(--gold); border-radius: 20px; font-weight: 700;" data-level="TOPIK II" data-type="Full">🏁 Full Đề (Trộn)</button>
         </div>
       </div>
     </div>
 
-    <div style="margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 15px;">
+    <div style="margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px;">
       <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text); margin: 0; display: flex; align-items: center; gap: 12px;">📑 Đề thi các kỳ (Past Papers)</h2>
       <p style="color: var(--text-muted); margin-top: 5px;">Luyện tập trọn bộ đề thi thực tế theo từng năm</p>
     </div>
 
     <div class="past-exams-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; padding-bottom: 40px;">
-        <div class="vocab-card past-exam-btn" style="background: var(--card-bg); border-radius: 28px; padding: 25px; text-align: center; cursor: pointer; border: 1px solid var(--border); transition: 0.3s;" data-level="TOPIK I" data-type="Full" data-exam="60">
+        <div class="vocab-card past-exam-btn" style="background: var(--card-bg); border-radius: 30px; padding: 30px; text-align: center; cursor: pointer; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.3s;" data-level="TOPIK I" data-type="Full" data-exam="60">
             <div style="font-size: 1.8rem; margin-bottom: 10px;">📝</div>
             <div style="font-weight: 800; color: var(--text);">Kỳ thi thứ 60</div>
-            <div style="font-size: 0.75rem; color: var(--topik-i); margin-top: 5px; font-weight: 700;">TOPIK I</div>
+            <div style="font-size: 0.8rem; color: var(--topik-i); margin-top: 8px; font-weight: 800; letter-spacing: 1px;">TOPIK I</div>
         </div>
-        <div class="vocab-card past-exam-btn" style="background: var(--card-bg); border-radius: 28px; padding: 25px; text-align: center; cursor: pointer; border: 1px solid var(--border); transition: 0.3s;" data-level="TOPIK I" data-type="Full" data-exam="61">
+        <div class="vocab-card past-exam-btn" style="background: var(--card-bg); border-radius: 30px; padding: 30px; text-align: center; cursor: pointer; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: all 0.3s;" data-level="TOPIK I" data-type="Full" data-exam="61">
             <div style="font-size: 1.8rem; margin-bottom: 10px;">📝</div>
             <div style="font-weight: 800; color: var(--text);">Kỳ thi thứ 61</div>
-            <div style="font-size: 0.75rem; color: var(--topik-i); margin-top: 5px; font-weight: 700;">TOPIK I</div>
+            <div style="font-size: 0.8rem; color: var(--topik-i); margin-top: 8px; font-weight: 800; letter-spacing: 1px;">TOPIK I</div>
         </div>
     </div>`;
 
   body.querySelectorAll(".btn-topik, .past-exam-btn").forEach((btn) => {
     btn.onclick = () => {
-      window.startTopikSession(
-        btn.dataset.level,
-        btn.dataset.type,
-        btn.dataset.exam,
-      );
+      const { level, type, exam } = btn.dataset;
+      window.startTopikSession(level, type, exam);
     };
   });
 };
@@ -174,11 +171,12 @@ window.renderTopikQuestion = function () {
   const item = state.quizState.questions[state.quizState.index];
   state.quizState.currentItem = item;
   const isListening = item.category === "Nghe";
-  const themeColor = item.level === "TOPIK I" ? "#3b82f6" : "#ef4444";
+  const themeColor =
+    item.level === "TOPIK I" ? "var(--topik-i)" : "var(--topik-ii)";
   const bgGradient =
     item.level === "TOPIK I"
-      ? "linear-gradient(135deg, #0f172a, #0a192f)"
-      : "linear-gradient(135deg, #0f172a, #2d0a0a)";
+      ? "var(--topik-gradient-i)"
+      : "var(--topik-gradient-ii)";
 
   const progress = (state.quizState.index / state.quizState.total) * 100;
 
@@ -202,7 +200,7 @@ window.renderTopikQuestion = function () {
         <div style="margin-bottom: 30px; text-align: center;">
           <audio id="topikAudio" src="${item.audio_path}" autoplay></audio>
           <div style="display: flex; gap: 10px; justify-content: center;">
-            <button onclick="document.getElementById('topikAudio').play()" class="btn-topik" style="background:${themeColor}; flex: 1;">▶ Nghe lại</button>
+            <button onclick="document.getElementById('topikAudio').play()" class="btn-topik" style="background: var(--btn-speak-bg); color: var(--btn-speak-text); flex: 1;">▶ Nghe lại</button>
             <button id="btnShowTranscript" class="btn-topik" style="background:rgba(255,255,255,0.1); flex: 1;">👁 Xem văn bản</button>
           </div>
           <div id="topikTranscript" style="display:none; margin-top: 15px; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 15px; text-align: left; font-family: 'Noto Sans KR'; line-height: 1.6;">
@@ -298,52 +296,47 @@ window.renderQuizStart = function () {
   body.querySelectorAll(".quiz-select-card").forEach((card) => {
     card.onclick = () => {
       const type = card.dataset.type;
-      if ($("#quizType")) $("#quizType").value = type;
-      window.startQuiz(type);
+      window.startQuiz(type); // Gọi trực tiếp hàm startQuiz với type đã chọn
     };
   });
 };
 
 window.startQuiz = function (forcedType) {
-  const { $, state, sounds } = window.DinZ;
+  const { $, state, sounds } = window.DinZ || {};
+  if (!state) return;
+  sounds?.click?.play().catch(() => {});
 
-  // 1. Đồng bộ kho dữ liệu cơ bản
-  window.loadSharedData();
+  // Đảm bảo các kho dữ liệu toàn cục đã được nạp và gộp.
+  window.loadSharedData?.();
 
-  // 2. Gộp thêm dữ liệu từ sách (nếu có) mà app.js chưa kịp gộp
-  if (window.RAGEngine && window.RAGEngine.isLoaded) {
-    window.RAGEngine.db.vocabulary.forEach((v) => {
-      if (!window.vocabData.find((x) => x.korean === v.word)) {
-        window.vocabData.push({
-          korean: v.word,
-          vietnamese: v.meaning,
-          example: v.source,
-        });
-      }
-    });
-    window.RAGEngine.db.grammar.forEach((g) => {
-      if (!window.grammarData.find((x) => x.form === g.pattern)) {
-        window.grammarData.push({
-          form: g.pattern,
-          meaning: g.meaning || "Cấu trúc từ sách",
-          example: g.source,
-        });
-      }
-    });
-  }
-
-  const type = forcedType || $("#quizType")?.value || "vocab";
+  // Lọc forcedType: chỉ chấp nhận string hợp lệ (tránh nhận Event object từ addEventListener)
+  const validTypes = ["vocab", "grammar", "mixed"];
+  const type = (typeof forcedType === "string" && validTypes.includes(forcedType))
+    ? forcedType
+    : $("#quizType")?.value || "vocab";
 
   let dataPool = [];
   if (type === "mixed") {
-    // Đưa tất cả vào một pool và gắn cờ đánh dấu
+    const vocabPool = window.getGeneralVocabPool
+      ? window.getGeneralVocabPool()
+      : window.vocabData || [];
+    const grammarPool = window.getGeneralGrammarPool
+      ? window.getGeneralGrammarPool()
+      : window.grammarData || [];
+
     dataPool = [
-      ...window.vocabData.map((v) => ({ ...v, quizItemType: "vocab" })),
-      ...window.grammarData.map((g) => ({ ...g, quizItemType: "grammar" })),
+      ...vocabPool.map((v) => ({ ...v, quizItemType: "vocab" })),
+      ...grammarPool.map((g) => ({ ...g, quizItemType: "grammar" })),
     ];
   } else {
     dataPool =
-      (type === "grammar" ? window.grammarData : window.vocabData) || [];
+      type === "grammar"
+        ? window.getGeneralGrammarPool
+          ? window.getGeneralGrammarPool()
+          : window.grammarData || []
+        : window.getGeneralVocabPool
+          ? window.getGeneralVocabPool()
+          : window.vocabData || [];
   }
 
   if (!dataPool || dataPool.length < 4)
@@ -367,6 +360,14 @@ window.startQuiz = function (forcedType) {
   window.renderQuestion();
 };
 
+const FALLBACK_WRONG_OPTIONS = [
+  "Trường học",
+  "Bệnh viện",
+  "Công ty",
+  "Nhà hàng",
+  "Điện thoại",
+  "Máy tính",
+];
 /**
  * Hàm tạo dữ liệu câu hỏi từ một mục dữ liệu trong kho
  */
@@ -413,11 +414,13 @@ window.generateQuizQuestion = function (item, type, pool) {
   // Logic mới: Luôn ưu tiên lấy đáp án nhiễu cùng loại (Từ vựng đi với từ vựng, Ngữ pháp đi với ngữ pháp)
   let wrongOptions = pool
     .filter((x) => {
+      if (!x) return false;
       const xIsGrammar =
         type === "grammar" ||
         (type === "mixed" && (x.quizItemType === "grammar" || !!x.form));
       return (
         xIsGrammar === isGrammar &&
+        x[keyField] &&
         x[keyField] !== item[keyField] &&
         x[currentWrongField]
       );
@@ -426,9 +429,16 @@ window.generateQuizQuestion = function (item, type, pool) {
 
   // Nếu không đủ đáp án cùng loại, lấy từ toàn bộ pool
   if (wrongOptions.length < 3) {
-    wrongOptions = pool
-      .filter((x) => x[keyField] !== item[keyField] && x[currentWrongField])
+    const additionalOptions = pool
+      .filter(
+        (x) =>
+          x &&
+          x[keyField] &&
+          x[keyField] !== item[keyField] &&
+          x[currentWrongField],
+      )
       .map((x) => x[currentWrongField]);
+    wrongOptions.push(...additionalOptions);
   }
 
   // Lọc trùng nội dung đáp án (ví dụ: nhiều từ cùng nghĩa "Trích từ sách")
@@ -438,11 +448,17 @@ window.generateQuizQuestion = function (item, type, pool) {
 
   // Trộn và lấy tối đa 3 đáp án sai
   wrongOptions.sort(() => Math.random() - 0.5);
-  const selectedWrongs = wrongOptions.slice(0, 3);
+  let selectedWrongs = wrongOptions.slice(0, 3);
 
   // Nếu vẫn thiếu đáp án nhiễu, lấy từ danh sách mặc định để đảm bảo UI đẹp
   while (selectedWrongs.length < 3) {
-    selectedWrongs.push("Đáp án mẫu " + (selectedWrongs.length + 1));
+    const fallback =
+      FALLBACK_WRONG_OPTIONS[
+        Math.floor(Math.random() * FALLBACK_WRONG_OPTIONS.length)
+      ];
+    if (!selectedWrongs.includes(fallback) && fallback !== correctOption) {
+      selectedWrongs.push(fallback);
+    }
   }
 
   const finalOptions = [...selectedWrongs, correctOption].sort(
@@ -512,7 +528,8 @@ window.checkAnswer = function (btn, correct) {
 
     const remark =
       sarcasticRemarks[Math.floor(Math.random() * sarcasticRemarks.length)];
-    window.speak?.(remark, "vi-VN"); // Bật lại tính năng AI châm biếm khi sai
+    // Châm biếm: tốc độ nhanh hơn (1.25), pitch cao hơn (1.2) tạo cảm giác đanh đá
+    window.speak?.(remark, "vi-VN", 1.25, 1.2, "female");
     state.quizState.consecutiveCorrect = 0;
   } else {
     const questionBox = $(".quiz-question");

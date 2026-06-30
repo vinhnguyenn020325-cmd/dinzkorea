@@ -64,7 +64,7 @@ const SmartTopikParser = {
     // Nhận dạng từng pattern
     let questions = [];
     const isAnswerSheet =
-      /정답표|답안|answer[_\s-]*sheet|answer[_\s-]*key/i.test(fileName) ||
+      /정답표|답안|answer[_\s-]*sheet|answer[_\s-]*key|dap[_\s-]*an|dapan|key|dap-an/i.test(fileName) ||
       /정답표|시험회차/i.test(text);
     if (isAnswerSheet) {
       questions = this._parseAnswerKeyFormat(text, fileName, level);
@@ -604,7 +604,7 @@ const SmartTopikParser = {
       const nextToken = tokens[idx + 1];
 
       const num = parseInt(token);
-      if (!isNaN(num) && num >= 1 && num <= 70) {
+      if (!isNaN(num) && num >= 1 && num <= 100) {
         const ansMatch = nextToken.match(/^([①②③④❶❷❸❹1-4])/);
         if (ansMatch) {
           answers[num] = aMap[ansMatch[1]] || ansMatch[1];
@@ -632,20 +632,20 @@ const SmartTopikParser = {
 
     // 3. Các Pattern dòng đơn dự phòng khác như 1-①, 1. ③, 1번 ③
     const p1 = text.matchAll(
-      /(\d{1,2})\s*번\s*(?:정답)?[:\s]*([1-4①②③④❶❷❸❹])/gi,
+      /(\d{1,3})\s*번\s*(?:정답)?[:\s]*([1-4①②③④❶❷❸❹])/gi,
     );
     for (const m of p1) {
       answers[parseInt(m[1])] = aMap[m[2]] || m[2];
     }
 
     const p2 = text.matchAll(
-      /(?:\s|^)(\d{1,2})\s*[-.]\s*([1-4①②③④❶❷❸❹])(?:\s|$)/g,
+      /(?:\s|^)(\d{1,3})\s*[-.]\s*([1-4①②③④❶❷❸❹])(?:\s|$)/g,
     );
     for (const m of p2) {
       answers[parseInt(m[1])] = aMap[m[2]] || m[2];
     }
 
-    const p3 = text.matchAll(/(?:\s|^)(\d{1,2})\s*[:\.]?\s*\(([1-4])\)/g);
+    const p3 = text.matchAll(/(?:\s|^)(\d{1,3})\s*[:\.]?\s*\(([1-4])\)/g);
     for (const m of p3) {
       answers[parseInt(m[1])] = aMap[m[2]] || m[2];
     }
